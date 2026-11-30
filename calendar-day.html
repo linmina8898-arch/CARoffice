@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AS｜當日行事曆</title>
+  <style>
+    :root { --p:#553F62; --b:#C2416B; --bd:#A8345A; --lp:#F0EDF2; --bg:#F5F5F7; --g:#8E8E93; --line:#E2E2E4; --ink:#2B2530; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif; font-size:14px; }
+    .wrap { max-width:760px; margin:0 auto; padding:12px 16px 40px; }
+    .bar { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
+    .bar button, .bar input { border:1px solid var(--line); background:#fff; border-radius:10px; padding:8px 12px; font-size:14px; font-weight:700; color:var(--p); white-space:nowrap; }
+    .bar input { font-weight:600; }
+    .bar .q { border-color:var(--p); }
+    .acts { display:flex; gap:8px; margin:10px 0; flex-wrap:wrap; }
+    .acts button { border:0; border-radius:10px; padding:10px 16px; font-size:15px; font-weight:800; white-space:nowrap; background:var(--p); color:#fff; }
+    .acts button.alt { background:#fff; color:var(--p); border:1px solid var(--p); }
+    .scroll { overflow-x:auto; border-radius:12px; border:1px solid var(--line); background:#fff; }
+    .card { display:inline-block; min-width:100%; background:#fff; }
+    .hd { background:var(--p); color:#fff; padding:2px 16px 12px; display:flex; justify-content:space-between; gap:24px; white-space:nowrap; line-height:24px; }
+    .hd b { font-size:18px; } .hd span { font-size:14px; opacity:.9; }
+    .row { display:flex; align-items:stretch; gap:10px; padding:7px 14px 7px 12px; border-top:1px solid #ECEAEF; white-space:nowrap; }
+    .row i { width:5px; border-radius:3px; flex:none; }
+    .row span { font-size:15px; line-height:22px; }
+    .row small { color:var(--g); font-size:13px; line-height:22px; }
+    .empty { padding:16px; color:var(--g); }
+    .msg { color:var(--g); font-size:12.5px; margin-top:6px; }
+    .mask { display:flex; align-items:center; gap:8px; background:#FDF0F4; border:1.5px solid var(--b); border-radius:10px; padding:8px 12px; margin:0 0 10px; font-weight:800; color:var(--bd); white-space:nowrap; cursor:pointer; user-select:none; }
+    .mask input { width:18px; height:18px; accent-color:var(--b); margin:0; }
+    .ver { color:#bbb; font-size:11px; margin-top:16px; text-align:center; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <button class="q" data-d="0">今天</button>
+    <button class="q" data-d="1">明天</button>
+    <button id="prev">‹ 前一天</button>
+    <input type="date" id="date">
+    <button id="next">後一天 ›</button>
+  </div>
+  <label class="mask"><input type="checkbox" id="mask" checked> 遮客人姓名（傳司機用）</label>
+  <div class="acts">
+    <button id="share">分享圖片（傳 LINE）</button>
+    <button id="save" class="alt">存成圖片</button>
+  </div>
+  <div class="scroll"><div class="card" id="card"><div class="empty">讀取中…</div></div></div>
+  <div class="msg" id="msg">網址可以存成書籤：網址後面加 ?d=明天 或 ?date=2026-12-01 就直接打開那一天。</div>
+  <div class="ver">calendar-day-v1.1.0</div>
+</div>
+<script>
+  // v1.0.0：某一天行事曆的標題(跟行事曆一模一樣、一行一筆、不斷行)，可以存成圖片或用手機分享到 LINE。需 gas v2.2.530。
+  const APP_VERSION = "calendar-day-v1.1.0"; // v1.1.0：要先登入(跟中控台同一組帳號)；預設遮客人姓名(李詩婷→李O婷)，需 gas v2.2.531
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbz6wgk6T8ypEI1pW5ih7M3Bom54Tu7unv-sc_ldFtPSBWw4yAbahs70GErKGpsRqcG3/exec";
+  // ===== 內部頁面登入(帳號密碼跟中控台同一組，12 小時免再登入)。需 gas v2.2.531 =====
+  const AS_AUTH = (function (GAS, NEED, NEED_LABEL) {
+    const KEY = "asAdminToken";
+    const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); return v && v.token && v.exp > Date.now() ? v : null; } catch (e) { return null; } };
+    const write = v => { try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch (e) {} };
+    let sess = read(), shown = false;
+    const nativeFetch = window.fetch.bind(window);
+    const okPerm = s => !NEED || !s || !s.perms || NEED.some(p => s.perms[p] !== false);
+    function show(msg) {
+      if (shown) return; shown = true;
+      const ov = document.createElement("div");
+      ov.style.cssText = "position:fixed;inset:0;z-index:99999;background:#F5F5F7;display:flex;align-items:flex-start;justify-content:center;padding:60px 16px;font-family:-apple-system,'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif";
+      ov.innerHTML = '<form style="background:#fff;border:1px solid #E2E2E4;border-radius:18px;padding:22px 18px;width:100%;max-width:340px;text-align:center">'
+        + '<div style="width:54px;height:54px;border-radius:16px;background:#553F62;color:#fff;font-size:26px;line-height:54px;margin:0 auto 10px">🔒</div>'
+        + '<div style="font-size:17px;font-weight:800;color:#553F62">安興租車｜內部頁面</div><div style="font-size:12px;color:#8E8E93;margin-top:2px">請用中控台的帳號登入</div>'
+        + '<div class="m" style="font-size:12.5px;color:#A8345A;font-weight:700;min-height:18px;margin-top:8px"></div>'
+        + '<input name="a" placeholder="帳號" autocomplete="username" style="width:100%;box-sizing:border-box;border:1px solid #E2E2E4;border-radius:10px;padding:11px 12px;font-size:16px;margin-top:6px">'
+        + '<input name="p" type="password" placeholder="密碼" autocomplete="current-password" style="width:100%;box-sizing:border-box;border:1px solid #E2E2E4;border-radius:10px;padding:11px 12px;font-size:16px;margin-top:10px">'
+        + '<button style="width:100%;border:0;background:#553F62;color:#fff;border-radius:10px;padding:12px;font-weight:800;font-size:15px;margin-top:14px">登入</button>'
+        + '<div style="font-size:11.5px;color:#8E8E93;margin-top:10px;line-height:1.6">登入後這支手機 12 小時內不用再登入<br>密碼錯 5 次鎖 15 分鐘</div></form>';
+      document.body.appendChild(ov);
+      const f = ov.querySelector("form"), m = ov.querySelector(".m"), btn = f.querySelector("button");
+      m.textContent = msg || "";
+      f.onsubmit = async ev => {
+        ev.preventDefault(); btn.disabled = true; btn.textContent = "驗證中…"; m.textContent = "";
+        try {
+          const r = await nativeFetch(GAS, { method: "POST", body: JSON.stringify({ action: "adminLogin", data: { account: f.a.value, password: f.p.value } }) }).then(x => x.text()).then(t => JSON.parse(t));
+          if (!r || !r.success || !r.token) throw new Error((r && r.error) || (r && r.success ? "後端還沒更新到 v2.2.531" : "帳號或密碼錯誤"));
+          const s = { token: r.token, exp: r.expiresAt, name: r.user && r.user.name, perms: r.user && r.user.perms };
+          if (!okPerm(s)) throw new Error("這個帳號沒有「" + NEED_LABEL + "」權限");
+          write(s); location.reload();
+        } catch (e) { m.textContent = e.message || "登入失敗"; btn.disabled = false; btn.textContent = "登入"; }
+      };
+      setTimeout(() => f.a.focus(), 50);
+    }
+    window.fetch = async function (input, init) {
+      const url = typeof input === "string" ? input : (input && input.url) || "";
+      const isGas = url.indexOf(GAS) === 0;
+      if (isGas && sess) {
+        if (init && typeof init.body === "string") {
+          try { const b = JSON.parse(init.body); if (b && typeof b === "object") { b.token = sess.token; init = Object.assign({}, init, { body: JSON.stringify(b) }); } } catch (e) {}
+        } else if (typeof input === "string") input = url + (url.indexOf("?") === -1 ? "?" : "&") + "token=" + encodeURIComponent(sess.token);
+      }
+      const res = await nativeFetch(input, init);
+      if (isGas) { try { const t = await res.clone().text(); if (t.indexOf('"authRequired":true') !== -1) { write(null); sess = null; show("登入已過期或密碼已更改，請重新登入"); } } catch (e) {} }
+      return res;
+    };
+    function badge() {
+      if (!sess) return;
+      const b = document.createElement("div");
+      b.style.cssText = "position:fixed;right:10px;bottom:10px;z-index:9999;background:#fff;border:1px solid #E2E2E4;border-radius:999px;padding:5px 12px;font-size:12px;color:#5F5868;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.06);font-family:-apple-system,'PingFang TC','Noto Sans TC',sans-serif";
+      b.innerHTML = "";
+      const n = document.createElement("span"); n.textContent = (sess.name || "") + " 已登入｜"; b.appendChild(n);
+      const a = document.createElement("a"); a.textContent = "登出"; a.href = "#"; a.style.cssText = "color:#A8345A;font-weight:700;text-decoration:none";
+      a.onclick = e => { e.preventDefault(); write(null); location.reload(); }; b.appendChild(a);
+      document.body.appendChild(b);
+    }
+    return {
+      // 有登入(而且有權限)回 true；沒有就跳登入畫面回 false
+      ready() {
+        if (!sess) { show(""); return false; }
+        if (!okPerm(sess)) { write(null); sess = null; show("這個帳號沒有「" + NEED_LABEL + "」權限"); return false; }
+        if (document.body) badge(); else document.addEventListener("DOMContentLoaded", badge);
+        return true;
+      },
+      logout() { write(null); location.reload(); }
+    };
+  })(GAS_URL, ["dispatch"], "任務調度中心");
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const pad = n => String(n).padStart(2, "0");
+  const twNow = () => new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000);
+  const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const addDays = (s, n) => { const p = s.split("-").map(Number); return ymd(new Date(p[0], p[1] - 1, p[2] + n)); };
+  let current = "", items = [];
+
+  function initialDate() {
+    const q = new URLSearchParams(location.search);
+    const date = q.get("date"), d = (q.get("d") || "").trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(date || "")) return date;
+    const today = ymd(twNow());
+    if (/^(明天|tomorrow|1)$/i.test(d)) return addDays(today, 1);
+    if (/^(後天|2)$/.test(d)) return addDays(today, 2);
+    const m = d.match(/^(\d{1,2})[\/\-.]?(\d{1,2})$/);
+    if (m) { const t = twNow(); let y = t.getFullYear(); const s = `${y}-${pad(m[1])}-${pad(m[2])}`; return s < addDays(today, -60) ? `${y + 1}-${pad(m[1])}-${pad(m[2])}` : s; }
+    return today;
+  }
+  function render() {
+    const p = current.split("-").map(Number);
+    const w = "日一二三四五六"[new Date(p[0], p[1] - 1, p[2]).getDay()];
+    const rows = items.map(it => `<div class="row"><i style="background:${it.color || "#553F62"}"></i>${it.allDay ? "<small>整天</small>" : ""}<span>${esc(it.title)}</span></div>`).join("");
+    $("card").innerHTML = `<div class="hd"><b>${p[1]}/${p[2]}(${w})</b><span>共 ${items.length} 筆</span></div>${rows || '<div class="empty">這天行事曆沒有行程</div>'}`;
+  }
+  async function load(date) {
+    current = date; $("date").value = date;
+    try { const u = new URL(location.href); u.search = "?date=" + date; history.replaceState(null, "", u); } catch (e) {}
+    $("card").innerHTML = '<div class="empty">讀取中…</div>';
+    for (let i = 0; i < 3; i++) {
+      try {
+        const r = await fetch(`${GAS_URL}?action=getCalendarDayTitles&date=${date}&mask=${$("mask").checked ? 1 : 0}&t=${Date.now()}`).then(x => x.text()).then(t => JSON.parse(t));
+        if (!r || !r.success) throw new Error((r && r.error) || "讀取失敗");
+        if (current !== date) return;
+        items = r.items || []; render(); return;
+      } catch (e) {
+        if (i === 2) $("card").innerHTML = `<div class="empty">讀不到行事曆：${esc(e.message)}，請重新整理再試一次</div>`;
+        else await new Promise(ok => setTimeout(ok, 1500));
+      }
+    }
+  }
+  async function makeImage() {
+    if (!window.html2canvas) await new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"; sc.onload = ok; sc.onerror = () => bad(new Error("圖片工具載入失敗")); document.head.appendChild(sc); });
+    const holder = document.createElement("div"); holder.style.cssText = "position:fixed;left:-10000px;top:0";
+    const clone = $("card").cloneNode(true); clone.style.minWidth = "420px"; holder.appendChild(clone); document.body.appendChild(holder);
+    try { const c = await window.html2canvas(clone, { scale: 2, backgroundColor: "#FFFFFF", logging: false }); return await new Promise(ok => c.toBlob(ok, "image/png")); }
+    finally { holder.remove(); }
+  }
+  const fileName = () => `行事曆_${current.replace(/-/g, "")}.png`;
+  $("save").onclick = async () => {
+    try { const blob = await makeImage(); const u = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = u; a.download = fileName(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
+    catch (e) { alert(e.message || "存圖失敗"); }
+  };
+  $("share").onclick = async () => {
+    try {
+      const blob = await makeImage(); const file = new File([blob], fileName(), { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: fileName() });
+      else { $("save").onclick(); $("msg").textContent = "這個瀏覽器不能直接分享，已改成存圖片。"; }
+    } catch (e) { if (e && e.name !== "AbortError") alert(e.message || "分享失敗"); }
+  };
+  document.querySelectorAll(".q").forEach(b => b.onclick = () => load(addDays(ymd(twNow()), Number(b.dataset.d))));
+  $("prev").onclick = () => load(addDays(current, -1));
+  $("next").onclick = () => load(addDays(current, 1));
+  $("date").onchange = () => { if ($("date").value) load($("date").value); };
+  try { $("mask").checked = localStorage.getItem("calMask") !== "0"; } catch (e) {}
+  $("mask").onchange = () => { try { localStorage.setItem("calMask", $("mask").checked ? "1" : "0"); } catch (e) {} load(current); };
+  if (AS_AUTH.ready()) load(initialDate());
+</script>
+</body>
+</html>

@@ -524,7 +524,7 @@
     <div class="wrap">
       <div class="topbar">
         <h1>CAR 行事曆月檢視</h1>
-        <div class="version" id="versionText">calendar-month-v1.2.0</div>
+        <div class="version" id="versionText">calendar-month-v1.3.0</div>
       </div>
       <div class="controls">
         <button type="button" class="icon-btn" onclick="goToToday()" title="回到今天">
@@ -578,6 +578,74 @@
 
   <script>
     const GAS_URL = "https://script.google.com/macros/s/AKfycbz6wgk6T8ypEI1pW5ih7M3Bom54Tu7unv-sc_ldFtPSBWw4yAbahs70GErKGpsRqcG3/exec";
+    // ===== 內部頁面登入(帳號密碼跟中控台同一組，12 小時免再登入)。需 gas v2.2.531 =====
+    const AS_AUTH = (function (GAS, NEED, NEED_LABEL) {
+      const KEY = "asAdminToken";
+      const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); return v && v.token && v.exp > Date.now() ? v : null; } catch (e) { return null; } };
+      const write = v => { try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch (e) {} };
+      let sess = read(), shown = false;
+      const nativeFetch = window.fetch.bind(window);
+      const okPerm = s => !NEED || !s || !s.perms || NEED.some(p => s.perms[p] !== false);
+      function show(msg) {
+        if (shown) return; shown = true;
+        const ov = document.createElement("div");
+        ov.style.cssText = "position:fixed;inset:0;z-index:99999;background:#F5F5F7;display:flex;align-items:flex-start;justify-content:center;padding:60px 16px;font-family:-apple-system,'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif";
+        ov.innerHTML = '<form style="background:#fff;border:1px solid #E2E2E4;border-radius:18px;padding:22px 18px;width:100%;max-width:340px;text-align:center">'
+          + '<div style="width:54px;height:54px;border-radius:16px;background:#553F62;color:#fff;font-size:26px;line-height:54px;margin:0 auto 10px">🔒</div>'
+          + '<div style="font-size:17px;font-weight:800;color:#553F62">安興租車｜內部頁面</div><div style="font-size:12px;color:#8E8E93;margin-top:2px">請用中控台的帳號登入</div>'
+          + '<div class="m" style="font-size:12.5px;color:#A8345A;font-weight:700;min-height:18px;margin-top:8px"></div>'
+          + '<input name="a" placeholder="帳號" autocomplete="username" style="width:100%;box-sizing:border-box;border:1px solid #E2E2E4;border-radius:10px;padding:11px 12px;font-size:16px;margin-top:6px">'
+          + '<input name="p" type="password" placeholder="密碼" autocomplete="current-password" style="width:100%;box-sizing:border-box;border:1px solid #E2E2E4;border-radius:10px;padding:11px 12px;font-size:16px;margin-top:10px">'
+          + '<button style="width:100%;border:0;background:#553F62;color:#fff;border-radius:10px;padding:12px;font-weight:800;font-size:15px;margin-top:14px">登入</button>'
+          + '<div style="font-size:11.5px;color:#8E8E93;margin-top:10px;line-height:1.6">登入後這支手機 12 小時內不用再登入<br>密碼錯 5 次鎖 15 分鐘</div></form>';
+        document.body.appendChild(ov);
+        const f = ov.querySelector("form"), m = ov.querySelector(".m"), btn = f.querySelector("button");
+        m.textContent = msg || "";
+        f.onsubmit = async ev => {
+          ev.preventDefault(); btn.disabled = true; btn.textContent = "驗證中…"; m.textContent = "";
+          try {
+            const r = await nativeFetch(GAS, { method: "POST", body: JSON.stringify({ action: "adminLogin", data: { account: f.a.value, password: f.p.value } }) }).then(x => x.text()).then(t => JSON.parse(t));
+            if (!r || !r.success || !r.token) throw new Error((r && r.error) || (r && r.success ? "後端還沒更新到 v2.2.531" : "帳號或密碼錯誤"));
+            const s = { token: r.token, exp: r.expiresAt, name: r.user && r.user.name, perms: r.user && r.user.perms };
+            if (!okPerm(s)) throw new Error("這個帳號沒有「" + NEED_LABEL + "」權限");
+            write(s); location.reload();
+          } catch (e) { m.textContent = e.message || "登入失敗"; btn.disabled = false; btn.textContent = "登入"; }
+        };
+        setTimeout(() => f.a.focus(), 50);
+      }
+      window.fetch = async function (input, init) {
+        const url = typeof input === "string" ? input : (input && input.url) || "";
+        const isGas = url.indexOf(GAS) === 0;
+        if (isGas && sess) {
+          if (init && typeof init.body === "string") {
+            try { const b = JSON.parse(init.body); if (b && typeof b === "object") { b.token = sess.token; init = Object.assign({}, init, { body: JSON.stringify(b) }); } } catch (e) {}
+          } else if (typeof input === "string") input = url + (url.indexOf("?") === -1 ? "?" : "&") + "token=" + encodeURIComponent(sess.token);
+        }
+        const res = await nativeFetch(input, init);
+        if (isGas) { try { const t = await res.clone().text(); if (t.indexOf('"authRequired":true') !== -1) { write(null); sess = null; show("登入已過期或密碼已更改，請重新登入"); } } catch (e) {} }
+        return res;
+      };
+      function badge() {
+        if (!sess) return;
+        const b = document.createElement("div");
+        b.style.cssText = "position:fixed;right:10px;bottom:10px;z-index:9999;background:#fff;border:1px solid #E2E2E4;border-radius:999px;padding:5px 12px;font-size:12px;color:#5F5868;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.06);font-family:-apple-system,'PingFang TC','Noto Sans TC',sans-serif";
+        b.innerHTML = "";
+        const n = document.createElement("span"); n.textContent = (sess.name || "") + " 已登入｜"; b.appendChild(n);
+        const a = document.createElement("a"); a.textContent = "登出"; a.href = "#"; a.style.cssText = "color:#A8345A;font-weight:700;text-decoration:none";
+        a.onclick = e => { e.preventDefault(); write(null); location.reload(); }; b.appendChild(a);
+        document.body.appendChild(b);
+      }
+      return {
+        // 有登入(而且有權限)回 true；沒有就跳登入畫面回 false
+        ready() {
+          if (!sess) { show(""); return false; }
+          if (!okPerm(sess)) { write(null); sess = null; show("這個帳號沒有「" + NEED_LABEL + "」權限"); return false; }
+          if (document.body) badge(); else document.addEventListener("DOMContentLoaded", badge);
+          return true;
+        },
+        logout() { write(null); location.reload(); }
+      };
+    })(GAS_URL, ["dispatch"], "任務調度中心");
 
     async function safeJsonParse(r) {
       const text = await r.text();
@@ -790,7 +858,7 @@
 
     // 初始化載入
     state.current = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-    loadMonth();
+    if (AS_AUTH.ready()) loadMonth(); // v1.3.0 要先登入
   </script>
 </body>
 </html>
