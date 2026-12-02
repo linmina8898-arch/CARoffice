@@ -524,7 +524,7 @@
     <div class="wrap">
       <div class="topbar">
         <h1>CAR 行事曆月檢視</h1>
-        <div class="version" id="versionText">calendar-month-v1.3.0</div>
+        <div class="version" id="versionText">calendar-month-v1.3.1</div>
       </div>
       <div class="controls">
         <button type="button" class="icon-btn" onclick="goToToday()" title="回到今天">
@@ -768,8 +768,8 @@
         const inMonth = d.getMonth() === month;
         const hasEvents = events.length > 0;
         
-        // 限制手機畫面與桌面畫面上最多呈現的行程筆數，調整為 10 筆
-        const limit = 10;
+        // v1.3.1：當天行程全部列出來，格子自動拉高(原本最多 10 筆，多的變成「+N 筆」看不到)
+        const limit = Infinity;
         const visibleEvents = events.slice(0, limit);
         const remaining = events.length - limit;
 
