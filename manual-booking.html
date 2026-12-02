@@ -2585,7 +2585,7 @@
             <div class="pax-blk">
               <div class="pb-head"><span class="pb-num" style="background:${carColor_(i + 2)}">${i + 2}-5</span>備註<span class="pb-tip">這台給司機／客人看的</span></div>
               <textarea rows="2" data-car="${i}" data-field="remarks" placeholder="例如 無煙車、需收據">${escapeHtml(c.remarks || "")}</textarea>
-              <label class="flex items-center gap-2 mt-2 text-sm font-bold" style="white-space:nowrap"><input type="checkbox" data-car="${i}" data-field="signboardOn" data-rerender="1" ${carSignOn_(c) ? "checked" : ""}> 需要舉牌（這台）</label>
+              <div class="mt-2"><label class="pill"><input type="checkbox" data-car="${i}" data-field="signboardOn" data-rerender="1" ${carSignOn_(c) ? "checked" : ""}> 需要舉牌（這台）</label></div>
               ${carSignOn_(c) ? `<input class="mt-1.5" data-car="${i}" data-field="signboard" value="${escapeHtml(carSignText_(c))}" placeholder="舉牌內容，例如：王小明先生">` : ""}
             </div>`;
     }
