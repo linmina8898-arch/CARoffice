@@ -30,7 +30,7 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
         .map-chip svg { width:13px; height:13px; display:block; }
         .tel-link { color: #A8345A; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; vertical-align: middle; margin-left: 4px; }
         .tel-none { color: #9ca3af; font-size: 12px; }
-        .tel-chip { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 999px; background: #FDF0F4; border: 1px solid #F3C6D5; color: #A8345A; font-size: 13px; line-height: 1; text-decoration: none; }
+        .tel-chip { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: #F0EDF2; border: 0; color: #553F62; line-height: 1; text-decoration: none; } /* 電話按鈕：淡紫方塊＋話筒 */
         .stop-contacts { margin-top: 4px; text-align: right; }
         .stop-block + .stop-block { margin-top: 8px; }
         .stop-contact { font-size: 12.5px; color: #374151; line-height: 1.7; }
@@ -100,7 +100,7 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
         </div>
     </div>
     <script>
-        const APP_VERSION = "v1.0.64"; // v1.0.64：接機有多個地址時倒過來排(機場→地址2→地址1)； v1.0.63：冷啟動提示＋讀取自動重試； v1.0.62：行李件數「無」顯示莓果色粗體「無，留意抵達時間，勿遲到！」(跟司機端v1.18.18一樣)； v1.0.61： v1.0.61：打不開時每一種狀況都寫系統日誌(LINE驗證失敗、登入一直跳回來、網址沒token、連結失效原因、連線失敗，含手機型號、是不是在LINE裡開)；登入跳轉超過2次不再無限跳，改顯示說明；token也從liff.state讀(之後連結改成liff.line.me格式也能用)； v1.0.60： v1.0.60：新配色(紫色＋莓果色)； v1.0.59：只有一個地址時拿掉空的「加點地址」列(有好幾個地址本來就是地址1、地址2…)； v1.0.58：包車：顯示用車時數(起訖＋緩衝規則)與行程，不顯示金額，付款下面加「超時」提醒(需gas v2.2.448)； v1.0.57：行李細項顯示支援「長型物件／其他」； // v1.0.56：單程卡片拿掉「接送機場／航班編號」，改顯示上車地址／加點／下車地址(跟司機頁一致)； // v1.0.55：行李順序改「大型→中型→登機」； // v1.0.54：人數／行李還原成分開兩列(撤回v1.0.53合併一行)； // v1.0.52：行李附註改「┖含推車1」(跟客人卡片、行事曆一致)；  v1.0.51：月結單付款文字帶公司簡稱，例：月結簽單(昕鴻)(需gas v2.2.399)； v1.0.50：月結客戶「免簽名」(企業客戶工作表「司機要簽單」填否)：結案不跳簽名板、顯示「月結，免簽名」(需gas v2.2.398)； v1.0.49：行李件數分2行(登機/中型/大型 + 含推車/胖胖箱)，乘車人數改「大人 2 + 兒童 1」(需gas v2.2.390)；  v1.0.48：臨時司機明細新增「司機備註」列(試算表AI欄)； v1.0.47：有加點時地址改「地址1/地址2…」編號；轉帳/月結＋現場收現時付款方式寫清楚「轉帳＋現場收現 $X（只收這筆現金，其餘客人已轉帳）」； v1.0.46：電話辨識支援國際電話(+國碼開頭)，一樣只顯示圖示； v1.0.45：依使用者要求，任務明細不再顯示任何電話號碼，電話只留「☎ 電話圖示」點了直接撥號(跟司機端 v1.17.0 同一套)； v1.0.44：備註/司機提醒/地址裡的電話自動變撥號連結，站點聯絡人拆成獨立一行(跟司機端 v1.16.0 同一套)。v1.0.43：客人電話帶分機時，致電按鈕先撥主號碼、停4秒再撥分機；依使用者要求(先確認過示意圖)：畫面最後面新增「本趟車輛」一行(車號︱車型︱車色)，放在付款方式(含實拿車資)後面、中間空一格(空格高度跟其他每一行一樣)；沒填車色就只顯示車號︱車型，三項都沒有時整行(含空格)不顯示；車色已包含在車型文字裡時不重複顯示。配合gas.html v2.2.344。 依使用者要求：有現場收現且有給司機車資時，「付款方式」下面多一行「實拿車資 $X」，避免臨時司機看到「現場收現 $1,800」誤以為車資是1,800(收現備註按鈕保留)。 v1.0.40： 依使用者要求，畫面抬頭改成公司全名：分頁標題「AS派車 - 臨時派遣任務」→「瑞陞汽車租賃有限公司 派車單 - 臨時派遣任務(AS)」，頁面上方標頭「AS派車」→「瑞陞汽車租賃有限公司 派車」。v1.0.39：修正LIFF withLoginOnExternalBrowser登入流程導回頁面時，網址上的?token=有時候會遺失、導致顯示「無法開啟任務」的問題：進頁面時把token先存到sessionStorage，網址讀不到token時改用暫存的這份
+        const APP_VERSION = "v1.0.65"; // v1.0.65：同行程車輛獨立一列、每台兩行；電話按鈕改成淡紫方塊＋話筒。舊 v1.0.64：接機有多個地址時倒過來排(機場→地址2→地址1)； v1.0.63：冷啟動提示＋讀取自動重試； v1.0.62：行李件數「無」顯示莓果色粗體「無，留意抵達時間，勿遲到！」(跟司機端v1.18.18一樣)； v1.0.61： v1.0.61：打不開時每一種狀況都寫系統日誌(LINE驗證失敗、登入一直跳回來、網址沒token、連結失效原因、連線失敗，含手機型號、是不是在LINE裡開)；登入跳轉超過2次不再無限跳，改顯示說明；token也從liff.state讀(之後連結改成liff.line.me格式也能用)； v1.0.60： v1.0.60：新配色(紫色＋莓果色)； v1.0.59：只有一個地址時拿掉空的「加點地址」列(有好幾個地址本來就是地址1、地址2…)； v1.0.58：包車：顯示用車時數(起訖＋緩衝規則)與行程，不顯示金額，付款下面加「超時」提醒(需gas v2.2.448)； v1.0.57：行李細項顯示支援「長型物件／其他」； // v1.0.56：單程卡片拿掉「接送機場／航班編號」，改顯示上車地址／加點／下車地址(跟司機頁一致)； // v1.0.55：行李順序改「大型→中型→登機」； // v1.0.54：人數／行李還原成分開兩列(撤回v1.0.53合併一行)； // v1.0.52：行李附註改「┖含推車1」(跟客人卡片、行事曆一致)；  v1.0.51：月結單付款文字帶公司簡稱，例：月結簽單(昕鴻)(需gas v2.2.399)； v1.0.50：月結客戶「免簽名」(企業客戶工作表「司機要簽單」填否)：結案不跳簽名板、顯示「月結，免簽名」(需gas v2.2.398)； v1.0.49：行李件數分2行(登機/中型/大型 + 含推車/胖胖箱)，乘車人數改「大人 2 + 兒童 1」(需gas v2.2.390)；  v1.0.48：臨時司機明細新增「司機備註」列(試算表AI欄)； v1.0.47：有加點時地址改「地址1/地址2…」編號；轉帳/月結＋現場收現時付款方式寫清楚「轉帳＋現場收現 $X（只收這筆現金，其餘客人已轉帳）」； v1.0.46：電話辨識支援國際電話(+國碼開頭)，一樣只顯示圖示； v1.0.45：依使用者要求，任務明細不再顯示任何電話號碼，電話只留「☎ 電話圖示」點了直接撥號(跟司機端 v1.17.0 同一套)； v1.0.44：備註/司機提醒/地址裡的電話自動變撥號連結，站點聯絡人拆成獨立一行(跟司機端 v1.16.0 同一套)。v1.0.43：客人電話帶分機時，致電按鈕先撥主號碼、停4秒再撥分機；依使用者要求(先確認過示意圖)：畫面最後面新增「本趟車輛」一行(車號︱車型︱車色)，放在付款方式(含實拿車資)後面、中間空一格(空格高度跟其他每一行一樣)；沒填車色就只顯示車號︱車型，三項都沒有時整行(含空格)不顯示；車色已包含在車型文字裡時不重複顯示。配合gas.html v2.2.344。 依使用者要求：有現場收現且有給司機車資時，「付款方式」下面多一行「實拿車資 $X」，避免臨時司機看到「現場收現 $1,800」誤以為車資是1,800(收現備註按鈕保留)。 v1.0.40： 依使用者要求，畫面抬頭改成公司全名：分頁標題「AS派車 - 臨時派遣任務」→「瑞陞汽車租賃有限公司 派車單 - 臨時派遣任務(AS)」，頁面上方標頭「AS派車」→「瑞陞汽車租賃有限公司 派車」。v1.0.39：修正LIFF withLoginOnExternalBrowser登入流程導回頁面時，網址上的?token=有時候會遺失、導致顯示「無法開啟任務」的問題：進頁面時把token先存到sessionStorage，網址讀不到token時改用暫存的這份
         const GAS_URL = "https://script.google.com/macros/s/AKfycbz6wgk6T8ypEI1pW5ih7M3Bom54Tu7unv-sc_ldFtPSBWw4yAbahs70GErKGpsRqcG3/exec";
         const LIFF_ID = "2009971109-EdjC9QlC";
         let lineUserId = "";
@@ -333,7 +333,8 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
                 ["兒童座椅", task.seats],
                 ["舉牌內容", task.signboard],
                 ["司機提醒", task.driverAlert],
-                ["司機備註", task.driverNote],
+                ["同行程車輛", (String(task.driverNote || "").split(/\n+/).find(x => x.trim().indexOf("【同行程共") === 0) || "").trim()],
+                ["司機備註", String(task.driverNote || "").split(/\n+/).filter(x => x.trim() && x.trim().indexOf("【同行程共") !== 0).join("\n")],
                 ["客戶備註", task.remarks],
                 ["付款方式", payment],
                 ["超時", isCharter ? (cash > 0 ? "如有超時，請先通知客服；由客服跟客人確認金額後，告知你應收的總費用" : "如有超時，請先通知客服；超時費用由客服跟客人確認") : ""]
@@ -377,6 +378,7 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
                 const noteBtn = payout > 0 ? `<button type="button" onclick="showCashSettlementNote(${cash}, ${payout})" class="ml-2 rounded-full border border-[#E3E3E5] bg-[#F9F9FB] px-2 py-0.5 text-[11px] font-bold text-[#7A6A82]">收現備註</button>` : "";
                 return `<span class="text-[#553f62]" style="font-weight:700;">${esc(value)}</span>${noteBtn}`;
             }
+            if (label === "同行程車輛") return `<span class="text-[#A8345A]" style="font-weight:700;">${carLineHtml_(value)}</span>`;
             if (label === "用車時數" || label === "行程" || label === "超時") return String(linkifyPhonesHtml(value)).replace(/\n/g, "<br>");
             return linkifyPhonesHtml(value);
         }
@@ -456,9 +458,20 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
             if (!dial) return '';
             if (dial.replace(/\D/g, '') === '0900000000') return '<span class="tel-none">無電話</span>';
             // v1.17.0：不顯示號碼，只留電話圖示，點了直接撥號
-            return '<a href="tel:' + dial + '" class="tel-link" aria-label="撥打電話" onclick="event.stopPropagation()"><span class="tel-chip" aria-hidden="true">&#9742;</span></a>';
+            return '<a href="tel:' + dial + '" class="tel-link" aria-label="撥打電話" onclick="event.stopPropagation()"><span class="tel-chip" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="display:block"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></span></a>';
         }
         // 純文字 → HTML：跳脫、換行變<br>、電話變撥號連結
+        // 同行程車輛：每台兩行(第1行＝第幾台＋行程，第2行＝司機＋電話＋車牌)
+        function carLineHtml_(carLine) {
+            const m = String(carLine || '').match(/^【同行程共(\d+)台｜這是第(\d+)台】(.*)$/);
+            if (!m) return linkifyPhonesHtml(carLine);
+            const cars = m[3].split('；').filter(Boolean).map(x => {
+                const k = x.indexOf('｜');
+                const route = k === -1 ? x : x.slice(0, k), drv = k === -1 ? '' : x.slice(k + 1).replace(/^司機\s*/, '');
+                return `<div style="margin-top:6px"><div>${telEsc_(route)}</div>${drv ? `<div style="color:#553f62;display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:2px">${linkifyPhonesHtml(drv)}</div>` : ''}</div>`;
+            }).join('');
+            return `<div>共${m[1]}台，這是第${m[2]}台</div>${cars}`;
+        }
         function linkifyPhonesHtml(text) {
             const src = String(text == null ? '' : text);
             let out = '', last = 0, m;
