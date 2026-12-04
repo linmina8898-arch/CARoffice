@@ -47,6 +47,17 @@
       margin-top: 14px;
     }
     /* v1.2.42：工具收成一排按鈕；選填區塊收合＋摘要 */
+    /* v1.2.44：單程／來回二選一；第二趟獨立粉紅框 */
+    .rt-q { display: block; font-size: 13px; font-weight: 700; color: #5F5868; margin-bottom: 6px; }
+    .rt-btns { display: flex; gap: 8px; }
+    .rt-btns button { flex: 1; border: 1.5px solid #E2E2E4; background: #fff; color: #5F5868; border-radius: 12px; padding: 10px 6px; font-weight: 800; font-size: 14px; white-space: nowrap; cursor: pointer; }
+    .rt-btns button.on { border-color: #553F62; background: #553F62; color: #fff; }
+    #returnPanel.rt-card { border: 2px solid #C2416B !important; background: #FFFBFC; border-radius: 14px; padding: 14px !important; margin-top: 14px !important; }
+    .rt-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .rt-head b { color: #A8345A; font-size: 16px; white-space: nowrap; }
+    .rt-head a { color: #553F62; font-weight: 700; font-size: 12.5px; white-space: nowrap; text-decoration: none; }
+    .rt-route { background: #F0EDF2; border-radius: 10px; padding: 9px 12px; color: #553F62; font-weight: 700; overflow-x: auto; white-space: nowrap; }
+    .rt-route small { display: block; font-weight: 400; color: #5F5868; white-space: normal; }
     .mb-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .mb-tool { border: 1px solid #553F62; color: #553F62; background: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 13px; white-space: nowrap; cursor: pointer; }
     .mb-tool.on { background: #553F62; color: #fff; }
@@ -560,10 +571,11 @@
             <div id="stopDirBoxMB" class="hidden" style="background:#FDF0F4;border:1.5px solid #C2416B;border-radius:12px;padding:10px 12px;margin-top:10px"></div>
             <button type="button" class="secondary-btn mt-1" id="addExtraStopBtn">＋ 新增地址</button>
           </div>
-          <div class="full">
-            <label class="pill">
-              <input id="hasReturn" type="checkbox">
-              同時預約來回
+          <div class="full" id="rtSegWrap">
+            <label class="rt-seg" style="display:block;cursor:default">
+              <input id="hasReturn" type="checkbox" class="hidden">
+              <span class="rt-q">單程還是來回？</span>
+              <span class="rt-btns"><button type="button" data-rt="0">單程</button><button type="button" data-rt="1">來回（<span data-mt1>送機</span>＋<span data-mt2>接機</span>）</button></span>
             </label>
           </div>
         </div>
@@ -817,7 +829,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "manual-booking-v1.2.42"; // v1.2.42：版面整理：上面工具收成一排按鈕(一次開一個)；訂單來源、本次行程、乘客與服務編號①②③；加值、折扣搬到下面、預設收合，標題顯示摘要。欄位與送出資料不變。舊 v1.2.41：v1.2.41：同時預約來回可以直接選「接機車型」(只有車型不一樣不用勾「地址／車型／人數行李不一樣」)。舊 v1.2.40：v1.2.40：同一趟可以填兩個航班、各自的航廈(存成「CI101(T2)＋AK1511(T1)」)，兩個不同航廈自動加「雙航廈接送 +$100」(每趟各算，多台車每台各算)。舊 v1.2.39： v1.2.39：多台車每一台的區塊編號改成「台號-項目」(2-1、3-2…)，比較不會填錯台。舊 v1.2.38： v1.2.38：用預約編號產生通知文字／明細圖：輸入 -A／-B 只產生那一趟，主單號不列已取消的那趟(需 gas v2.2.536)。舊 v1.2.37： v1.2.37：接機＝送機倒過來(機場→地址2→地址1)，順序檢查與顯示跟著改。舊 v1.2.36： v1.2.36：加點逆向檢查(多跑3公里以上提醒)，一鍵改順向或照客人順序(加點費×2、備註寫清楚)。舊 v1.2.35： v1.2.35：要先登入(帳號密碼跟中控台同一組，需 gas v2.2.531)。舊 v1.2.34： v1.2.34：包車可以多台車：第1台選包車時C2起全部是包車，每台的日期時間、上下車地點、時數、天數、超時、緩衝、住宿補貼、行程內容、乘車人、車型、付款、車資都可以各自設定；複製自可勾「包車資訊」；單號＝基底-C2-D1…(需gas v2.2.520)； v1.2.33：v1.2.33：①修正客人確認文字：來回多點接送，另一趟的地址順序沒有反過來(預約單、行事曆、客人LINE卡片本來就有反，只有這段文字沒反)；②航班欄只打 T1／T2 當作沒填航班，只留航廈； v1.2.32  v1.2.32：特殊日期不給優惠(客服也一樣)：單程或來回(含多台車每一台)只要有一趟落在特殊日期，「＋預約來回優惠」「查詢此電話所有折扣碼」變灰不能按、下面提示用客服折讓；已加的預約來回優惠／早鳥／折扣碼送出時擋下；補訂另一趟勾預約來回優惠也會擋；需gas v2.2.496； v1.2.31  v1.2.31：小車多一種行李組合「中型1＋登機2」； v1.2.30  v1.2.30：自動選車型照新規則(跟預約頁 V6.14 一樣)：小車最多3人，行李限「大型2」「大型1＋中型1＋登機1」「中型2＋登機1」「登機4」其中一種；有雪板／釣竿等長型物件或其他物品只能大車； v1.2.29  v1.2.29：補建遺漏的那一趟(第1趟-A／第2趟-B)、補訂另一趟(原單／新的這一趟)、驗證訊息、系統存的時間橫幅也改用送機／接機或第1／2趟，不用去程／回程；需gas v2.2.495； v1.2.28  v1.2.28：畫面文字「去程／回程」改成「送機／接機」(依行程類型自動對調；兩趟都是單程用第一趟／第二趟)：同時預約來回、另一趟資料、日期時間機場航班車資現收、加值折扣套用對象(送機／接機／兩趟各加扣)、確認視窗、多台車卡片、複製客人文字分頁、預約明細圖小計； v1.2.27  v1.2.27：來回預約的回程可以跟去程不一樣：勾「回程的地址／車型／人數行李跟去程不一樣」，回程地址用站點清單(預設去程反過來，可改、加站、↑↓)、回程車型／人數／行李／座椅另外填；回程機場、回程車資原本就分開；主表單和多台車每台的回程都有；確認視窗與客人確認文字回程照回程自己的路線、車型、人數行李；需gas v2.2.494； v1.2.26  v1.2.26：多台車第2台起的地址改成「照車子實際走的順序」的站點清單(接機＝機場固定最上面、送機＝機場固定最下面、單程＝起點…終點)，可↑↓調順序，上面紫框即時顯示整條路線；確認視窗照順序寫出整條路線(含其他地址，回程反過來)；姓名已含先生／小姐不再重複加稱謂；航班欄只寫T1／T2當作沒填航班(不再出現「T2｜T2」)； v1.2.25  v1.2.25：多台車第2台起的時間、回程時間改成跟主表單一樣的「時／分」下拉(24小時制、每5分鐘)，不再用瀏覽器時間選擇器(會顯示上午／下午)； v1.2.24  v1.2.24：多台車改版＝同一位訂車人一次訂好幾台，每台行程都可以不一樣：C2起每台各自填行程(送機／接機／單程)、日期、時間、機場、航班航廈、地址、其他地址、要不要回程(回程日期時間機場航班)、乘車人、車型人數行李座椅、付款方式、車資、現收、加值折扣、備註；付款方式上面選一次當預設，某台不同再單獨改(標「已單獨改」，上面再換也不蓋掉)；特約企業只套在付款是月結/簽單的台；「複製自」可勾要帶哪些(日期時間航班預設不勾)；確認視窗每台列出行程、乘車人、人數行李、付款、金額；包車不能跟多台車一起建；需gas v2.2.493； v1.2.23  v1.2.23：「車輛台數＋其他車輛設定」搬到表單最後面(帳務備註下面)，C2起下面不會再接到第1台的人數行李；車型移到人數上面；2台以上時第1台的車型、車資、回程車資、現收、人數、行李、座椅、加值、折扣標題旁顯示「第1台 C1」； v1.2.22  v1.2.22：多台車表頭「同 C1 複製」改「📋 複製自 ▾」：可選任何一台(C1、其他各台，附摘要)複製到這台，先確認再複製；車型、車資、現收、人數行李座椅、加值、這台的乘車人／地址都帶，折扣不複製； v1.2.21  v1.2.21：多台車：①C2起每台多「人數／行李／座椅」三個框(大人兒童幼兒、大型中型登機、推車胖胖箱尺寸、座椅)，加台數時先帶C1的數字；②每台一張卡片，表頭紫／莓果深交替、大字「🚐 第N台 CN」、下面摘要(車型｜人數｜行李｜車資)，可收起；③「其他車輛設定」上面放第1台(C1)摘要、下面「全部車加起來」；④確認視窗每台列出自己的人數行李座椅、共用區不再顯示C1的人數行李；客人確認文字每台照自己的；需gas v2.2.492； v1.2.20：客人確認文字航班／航廈分兩行(航班編號：CI108、航廈：第二航廈(T2))； v1.2.19：貼文字解析：①兩段都用「行程：送機 ➔ 桃園機場／行程：桃園機場 ➔ 接機」開頭(沒有獨立標題行)也會拆成去程＋回程、自動勾來回；②「送機 ➔ 桃園機場」「桃園機場 ➔ 接機」看字的先後判斷送機／接機；③車型、備註寫在最後面也會帶到去程；④地址開頭郵遞區號拿掉； v1.2.18：貼文字解析沒寫車型時，照預約頁同一套規則用人數＋行李自動選車型(例如2人4件行李→大車)；有寫車型但裝不下會提醒； v1.2.17：貼文字解析：①$1600 不再只抓到 160；②一次貼「送機／接機」兩段會自動勾來回、帶回程日期時間航班車資(「去程$1600，回程$2000」分開帶)；③送機抓出發時間、接機抓班機時間，支援 a.m./p.m.；④「行李件數：4」沒寫大小先放大型；⑤同一個地址出現兩次不再變成加點；⑥沒寫年份且日期已過就當明年； v1.2.16：多個地址時，沒填「此站聯絡人」的地址不再自動帶乘車人姓名電話； v1.2.15：「確認建立預約」視窗：單趟不再標「去程」；卡片「車資」改顯示折扣前金額(折扣列在下面、總車資才扣)； v1.2.14：乘車金折抵：填好訂車人手機自動查餘額，可填要折抵多少(列在折扣明細，建單時才扣，來回只折回程)；需gas v2.2.467； v1.2.13：新配色(紫色＋莓果色)，原本粉紅改莓果、淡紫底改灰白； v1.2.12：「加點／中途停靠站」改叫「其他地址（地址2起）」、按鈕「＋ 新增地址」，客人卡片只有一個地址時不再多一行加點(費用名稱「加點費」不變)； v1.2.11：「用預約編號產生通知文字」跟建立時同格式：訂車人(統編公司／訂車人／電話)放最後面一次、拿掉乘車資訊裡的訂車貴賓；包車單顯示行程、用車N小時、基本車資＋超時規則，備註只留客人的；多天包車每天一段；「複製舊單」包車會把時數/超時/緩衝/住宿/行程/天數帶回包車欄位(需gas v2.2.449)； v1.2.10：送機／接機／單程的客人確認文字：拿掉「乘車資訊」裡的「訂車貴賓」那行，改在預約編號下面放「訂車人／統編 公司名稱／訂車人／電話」(跟包車同格式)；來回合併成一則時只放最後一次，分開複製去程/回程時每則各放； v1.2.9：包車照確認版示意圖：①「每天用車時數」改「用車時數」，新增「超時緩衝（分鐘）」預設15；②客人確認文字：有行程只放行程內容、「包車（用車N小時）」、費用改「基本車資（含N小時）」＋超時費用＋超時規則、訂車人資訊(統編公司／訂車人／電話)放在最後面；需gas v2.2.448； v1.2.8：行程新增「包車」：上車/下車地點(下車空白＝回上車地點)、每天用車時數、天數、超時每小時、住宿補貼(每晚)、行程內容(可用「第2天」分段)；多天每天一張單(-D1、-D2…)；確認視窗與客人確認文字顯示包車明細與總額(每天車資×天數＋住宿補貼)；需gas v2.2.447； v1.2.7：①建立成功後，客人確認文字改用預約單「實際存的」日期時間產生(後端回傳savedTrips)，跟表單不一致時先跳紅色警告；②成功視窗最上面大字顯示系統存的乘車日期時間；③所有「傳給客人的確認文字」框改唯讀並註明「改這裡不會改到預約單」，要改請回表單或中控台「修改資料」(起因：NA-C-202610201028AEDW 系統存12:00、傳給客人的文字09:00)，需gas v2.2.446； v1.2.6：①折扣項目選「回程／去回程各扣」但沒勾同時預約回程(例如單號複製後單獨訂回程)不再被擋，直接扣在這一趟；②新增「＋預約來回優惠 -$100」快速鈕；③新增「我是（客服名稱）」欄位(記住)，每筆折扣後端都記錄是哪位客服；④補訂回程視窗可勾「給預約來回優惠 -$100」；v1.2.5：胖胖箱尺寸改選填(客人預約頁不再收尺寸)；載入舊單時保留客人預約頁新增的「長型／其他」細項、客人文字也會顯示出來； // v1.2.4：客人文字的備註照原樣顯示(「空白收據」不再被改寫成「需開立收據」)； v1.2.3：「補訂回程」的回程航班欄位強制英文大寫；v1.2.2：加點只是航廈名稱(第一航廈/第二航廈)時不帶乘車人聯絡資料；v1.2.1：「地址1／地址2…」沒填聯絡人的地址預設帶乘車人姓名＋電話；v1.2.0：新增「➕ 補訂回程」(客人先訂單趟、之後才訂回程：原單改成 單號-A、新增 單號-B，同中控台功能，需gas v2.2.420)；接送機有加點時，客人確認文字／預約明細圖改成像司機系統「地址1／地址2／地址3…」依行車順序編號、每個地址下一行「聯絡 姓名 電話」(行事曆、客人卡片同步，需gas v2.2.428)；v1.1.3：新增「帳務備註」欄(選固定客戶範本會自動帶入「固定客戶」表的「帳務備註」欄，複製舊單也會帶，只有客服/中控看得到，司機看不到；需gas v2.2.423)； // v1.1.2：路線的箭頭改成「→ 」(後面多一個空格，跟系統卡片一樣)； // v1.1.1：客人確認文字(預約成功通知)單程拿掉「航班編號／接送機場／加點地址」，接送地址改成「起點→加點→終點」一條路線，回程整條反過來； // v1.1.0：複製舊單／帶入另一腿時，姓名欄只放名字、稱謂自動選進「稱謂」下拉(不再整串帶「王小姐」)(搭配gas v2.2.419更準，沒更新也會自己拆)； // v1.0.99：行李欄位順序改「大型→中型→登機」； // v1.0.98：貼上客人訊息解析地址時，自動拿掉地址尾巴的手機/市話(例如「…4樓之2；0912580590」)； v1.0.97：多台車(C2起)每台可選填不同的乘車人姓名／稱謂／電話／地址／加點(預設收合、空白沿用C1，訂車人維持C1，需gas v2.2.411)。 v1.0.96：車型選單補上「New Alphard 40系」(原本只有小車/大車/進口商務車，跟客人訂車頁不一致；第2台起的車型也同步)，貼文字解析車型時Alphard歸到New Alphard 40系、不再被當成進口商務車。 // v1.0.95：新增「特約／月結企業客戶」欄(輸入統編或特約代號，查到公司後帶入、付款方式改月結簽單，需gas v2.2.407)；  v1.0.94：數字欄位(車資等)拿掉上下箭頭，滾輪/方向鍵不會再改數字； v1.0.93：航班欄位(去程/回程)手機鍵盤預設英文＋自動大寫； v1.0.92：來回預約新增「回程機場」(預設同去程)，機場不同時回程單存回程機場、航廈T1/T2依各趟機場決定、確認畫面/客人確認文字回程顯示回程機場，複製舊單會帶回程機場(需gas v2.2.393)； v1.0.91：行李分類改版——登機/托運中型(21-26吋)/托運大型(27-29吋)三個欄位，另有「含推車」「含胖胖箱(+尺寸)」細項(包含在大型內)；客人確認文字、預約明細圖、確認視窗行李改成「登機 1 + 中型 1 + 大型 2」，細項另起一行「含 …」；載入舊單會帶回細項(需gas v2.2.390)； v1.0.90：修正客人確認文字「特殊備註」只要備註內有「收據」兩個字就整段被換成「需開立收據」，其他備註內容消失；現在只把含收據的片段換成「需開立收據」，其餘內容保留； v1.0.89：預約明細圖片資訊欄有選舉牌時多一列「舉牌」(需gas v2.2.388)； v1.0.88：「對話文字快速帶入」移到頁面最上面，標題可點擊收折/展開(記住上次狀態)； v1.0.87：新增「訂車人同乘客」勾選(預設勾選＝跟以前一樣)，取消勾選可另外填訂車人姓名/稱謂/電話(代訂)；折扣碼查詢用訂車人電話；訂車人與乘客不同時客人確認文字多一行「訂車貴賓」；載入舊單會帶回訂車人(需gas v2.2.369)； v1.0.86：客人確認文字改成顯示每個地址下面的「聯絡人 電話」(原本會拿掉)，聯絡人欄提示字改成「客人確認文字會顯示此聯絡人與電話；司機端只看得到電話圖示」(需gas v2.2.367)； v1.0.85：每個地址(接送地址/起點/終點/各加點)可展開填「聯絡人稱呼＋電話」，存成「地址（聯絡：王小姐 0912-345-678）」，司機端自動拆成獨立一行可直接撥打；客人確認文字會拿掉這段，不外流；v1.0.84：建立成功後的「客人確認文字」來回單可分開複製「去程」「回程」或「兩則合併」(單台來回、多台車每一台都適用)；v1.0.83：修正「其他車輛設定」(C2起各台車型/車資/折扣)原本放在頁面上方、往下捲看不到，改放在「車輛台數」正下方，選台數後自動捲到那裡；v1.0.82：新增「車輛台數」(多台車)：C2 起各自車型/車資/回程車資/現收/折扣/加值，確認視窗逐台列出，建立後每台一份客人確認文字，單號=基底-C1/-C2…(需gas v2.2.360)；v1.0.81：電話可填分機(ext.56082、#13、分機13、轉13 都會整理成「03-571-2121 #56082」)，司機撥號會自動帶分機；v1.0.80：電話欄可輸入市話(02-1234-5678、03-123-4567…)，新增「客人沒有電話」勾選(記為0900-000-000，司機端顯示無電話，客人確認文字顯示「無」)；v1.0.79：①不填航班編號、只選航廈時，航廈也會送出(顯示「航廈 T2」)，編輯舊單時會拆回航廈欄位 ②金額欄位拿掉右邊上下箭頭、滾輪不會再改到金額。 v1.0.78：依使用者要求，同時預約來回有加點時，回程的行程順序要跟去程相反(去程 新竹→竹北(加點)→機場，回程 機場→竹北→新竹)：送出前的確認預覽，回程那腿的行程/加點改成顯示反轉後的順序(跟後端gas.html v2.2.345實際寫入一致)，去程與沒有加點的預約不變。 v1.0.77：依使用者要求，航班編號旁邊新增「航廈」選單(第一航廈T1/第二航廈T2/不確定，幫我查詢)，只有選「桃園機場」才出現，有填航班編號就一定要選(沒選送出會跳出缺漏欄位提示)；去程/回程各一個；選了以「航班｜T1/T2/？」(例如CI108｜T2)接在航班編號後面送出，複製舊單/載入舊單時會把已存的「CI108｜T2」拆回兩個欄位。 v1.0.76： 🚨修正buildOrderFeeRows來回程「來回總額」算錯的問題：客服用「補套用折扣碼」只對來回其中一腿單獨套用時(去程/回程的折扣碼/折扣金額欄位各自獨立)，原本只扣這一腿自己的discountAmount，另一腿單獨套用的那組折扣完全沒被扣到，導致來回總額比實際應付多。修正：合併去程/回程兩腿各自的discountAmt，「來回總額」的扣除改用合併後的金額。跟gas.html v2.2.292 buildBookingFeeContents_、admin.html buildReservationUpdateFeePreview同一套邏輯
+    const APP_VERSION = "manual-booking-v1.2.44"; // v1.2.44：「同時預約來回」改成行程下面的「單程／來回」二選一；第二趟獨立粉紅框，欄位照第一趟順序(日期時間→機場航班→車型車資)，直接寫出第二趟路線、預設值寫「同第一趟」。欄位與送出資料不變。舊 v1.2.43：v1.2.43：貼文字解析：①每行前面寫「去程航班／回程航班」也能拆成來回(去程看出發＝送機、回程看抵達＝接機)；②送機寫的是航班起飛時間就不當上車時間，提醒客服填；③電話那行沒名字時抓前後一行的人名；④行李看得懂「小行李 一件」「大行李2件」中型；⑤另一趟車資偏低提醒。舊 v1.2.42：v1.2.42：版面整理：上面工具收成一排按鈕(一次開一個)；訂單來源、本次行程、乘客與服務編號①②③；加值、折扣搬到下面、預設收合，標題顯示摘要。欄位與送出資料不變。舊 v1.2.41：v1.2.41：同時預約來回可以直接選「接機車型」(只有車型不一樣不用勾「地址／車型／人數行李不一樣」)。舊 v1.2.40：v1.2.40：同一趟可以填兩個航班、各自的航廈(存成「CI101(T2)＋AK1511(T1)」)，兩個不同航廈自動加「雙航廈接送 +$100」(每趟各算，多台車每台各算)。舊 v1.2.39： v1.2.39：多台車每一台的區塊編號改成「台號-項目」(2-1、3-2…)，比較不會填錯台。舊 v1.2.38： v1.2.38：用預約編號產生通知文字／明細圖：輸入 -A／-B 只產生那一趟，主單號不列已取消的那趟(需 gas v2.2.536)。舊 v1.2.37： v1.2.37：接機＝送機倒過來(機場→地址2→地址1)，順序檢查與顯示跟著改。舊 v1.2.36： v1.2.36：加點逆向檢查(多跑3公里以上提醒)，一鍵改順向或照客人順序(加點費×2、備註寫清楚)。舊 v1.2.35： v1.2.35：要先登入(帳號密碼跟中控台同一組，需 gas v2.2.531)。舊 v1.2.34： v1.2.34：包車可以多台車：第1台選包車時C2起全部是包車，每台的日期時間、上下車地點、時數、天數、超時、緩衝、住宿補貼、行程內容、乘車人、車型、付款、車資都可以各自設定；複製自可勾「包車資訊」；單號＝基底-C2-D1…(需gas v2.2.520)； v1.2.33：v1.2.33：①修正客人確認文字：來回多點接送，另一趟的地址順序沒有反過來(預約單、行事曆、客人LINE卡片本來就有反，只有這段文字沒反)；②航班欄只打 T1／T2 當作沒填航班，只留航廈； v1.2.32  v1.2.32：特殊日期不給優惠(客服也一樣)：單程或來回(含多台車每一台)只要有一趟落在特殊日期，「＋預約來回優惠」「查詢此電話所有折扣碼」變灰不能按、下面提示用客服折讓；已加的預約來回優惠／早鳥／折扣碼送出時擋下；補訂另一趟勾預約來回優惠也會擋；需gas v2.2.496； v1.2.31  v1.2.31：小車多一種行李組合「中型1＋登機2」； v1.2.30  v1.2.30：自動選車型照新規則(跟預約頁 V6.14 一樣)：小車最多3人，行李限「大型2」「大型1＋中型1＋登機1」「中型2＋登機1」「登機4」其中一種；有雪板／釣竿等長型物件或其他物品只能大車； v1.2.29  v1.2.29：補建遺漏的那一趟(第1趟-A／第2趟-B)、補訂另一趟(原單／新的這一趟)、驗證訊息、系統存的時間橫幅也改用送機／接機或第1／2趟，不用去程／回程；需gas v2.2.495； v1.2.28  v1.2.28：畫面文字「去程／回程」改成「送機／接機」(依行程類型自動對調；兩趟都是單程用第一趟／第二趟)：同時預約來回、另一趟資料、日期時間機場航班車資現收、加值折扣套用對象(送機／接機／兩趟各加扣)、確認視窗、多台車卡片、複製客人文字分頁、預約明細圖小計； v1.2.27  v1.2.27：來回預約的回程可以跟去程不一樣：勾「回程的地址／車型／人數行李跟去程不一樣」，回程地址用站點清單(預設去程反過來，可改、加站、↑↓)、回程車型／人數／行李／座椅另外填；回程機場、回程車資原本就分開；主表單和多台車每台的回程都有；確認視窗與客人確認文字回程照回程自己的路線、車型、人數行李；需gas v2.2.494； v1.2.26  v1.2.26：多台車第2台起的地址改成「照車子實際走的順序」的站點清單(接機＝機場固定最上面、送機＝機場固定最下面、單程＝起點…終點)，可↑↓調順序，上面紫框即時顯示整條路線；確認視窗照順序寫出整條路線(含其他地址，回程反過來)；姓名已含先生／小姐不再重複加稱謂；航班欄只寫T1／T2當作沒填航班(不再出現「T2｜T2」)； v1.2.25  v1.2.25：多台車第2台起的時間、回程時間改成跟主表單一樣的「時／分」下拉(24小時制、每5分鐘)，不再用瀏覽器時間選擇器(會顯示上午／下午)； v1.2.24  v1.2.24：多台車改版＝同一位訂車人一次訂好幾台，每台行程都可以不一樣：C2起每台各自填行程(送機／接機／單程)、日期、時間、機場、航班航廈、地址、其他地址、要不要回程(回程日期時間機場航班)、乘車人、車型人數行李座椅、付款方式、車資、現收、加值折扣、備註；付款方式上面選一次當預設，某台不同再單獨改(標「已單獨改」，上面再換也不蓋掉)；特約企業只套在付款是月結/簽單的台；「複製自」可勾要帶哪些(日期時間航班預設不勾)；確認視窗每台列出行程、乘車人、人數行李、付款、金額；包車不能跟多台車一起建；需gas v2.2.493； v1.2.23  v1.2.23：「車輛台數＋其他車輛設定」搬到表單最後面(帳務備註下面)，C2起下面不會再接到第1台的人數行李；車型移到人數上面；2台以上時第1台的車型、車資、回程車資、現收、人數、行李、座椅、加值、折扣標題旁顯示「第1台 C1」； v1.2.22  v1.2.22：多台車表頭「同 C1 複製」改「📋 複製自 ▾」：可選任何一台(C1、其他各台，附摘要)複製到這台，先確認再複製；車型、車資、現收、人數行李座椅、加值、這台的乘車人／地址都帶，折扣不複製； v1.2.21  v1.2.21：多台車：①C2起每台多「人數／行李／座椅」三個框(大人兒童幼兒、大型中型登機、推車胖胖箱尺寸、座椅)，加台數時先帶C1的數字；②每台一張卡片，表頭紫／莓果深交替、大字「🚐 第N台 CN」、下面摘要(車型｜人數｜行李｜車資)，可收起；③「其他車輛設定」上面放第1台(C1)摘要、下面「全部車加起來」；④確認視窗每台列出自己的人數行李座椅、共用區不再顯示C1的人數行李；客人確認文字每台照自己的；需gas v2.2.492； v1.2.20：客人確認文字航班／航廈分兩行(航班編號：CI108、航廈：第二航廈(T2))； v1.2.19：貼文字解析：①兩段都用「行程：送機 ➔ 桃園機場／行程：桃園機場 ➔ 接機」開頭(沒有獨立標題行)也會拆成去程＋回程、自動勾來回；②「送機 ➔ 桃園機場」「桃園機場 ➔ 接機」看字的先後判斷送機／接機；③車型、備註寫在最後面也會帶到去程；④地址開頭郵遞區號拿掉； v1.2.18：貼文字解析沒寫車型時，照預約頁同一套規則用人數＋行李自動選車型(例如2人4件行李→大車)；有寫車型但裝不下會提醒； v1.2.17：貼文字解析：①$1600 不再只抓到 160；②一次貼「送機／接機」兩段會自動勾來回、帶回程日期時間航班車資(「去程$1600，回程$2000」分開帶)；③送機抓出發時間、接機抓班機時間，支援 a.m./p.m.；④「行李件數：4」沒寫大小先放大型；⑤同一個地址出現兩次不再變成加點；⑥沒寫年份且日期已過就當明年； v1.2.16：多個地址時，沒填「此站聯絡人」的地址不再自動帶乘車人姓名電話； v1.2.15：「確認建立預約」視窗：單趟不再標「去程」；卡片「車資」改顯示折扣前金額(折扣列在下面、總車資才扣)； v1.2.14：乘車金折抵：填好訂車人手機自動查餘額，可填要折抵多少(列在折扣明細，建單時才扣，來回只折回程)；需gas v2.2.467； v1.2.13：新配色(紫色＋莓果色)，原本粉紅改莓果、淡紫底改灰白； v1.2.12：「加點／中途停靠站」改叫「其他地址（地址2起）」、按鈕「＋ 新增地址」，客人卡片只有一個地址時不再多一行加點(費用名稱「加點費」不變)； v1.2.11：「用預約編號產生通知文字」跟建立時同格式：訂車人(統編公司／訂車人／電話)放最後面一次、拿掉乘車資訊裡的訂車貴賓；包車單顯示行程、用車N小時、基本車資＋超時規則，備註只留客人的；多天包車每天一段；「複製舊單」包車會把時數/超時/緩衝/住宿/行程/天數帶回包車欄位(需gas v2.2.449)； v1.2.10：送機／接機／單程的客人確認文字：拿掉「乘車資訊」裡的「訂車貴賓」那行，改在預約編號下面放「訂車人／統編 公司名稱／訂車人／電話」(跟包車同格式)；來回合併成一則時只放最後一次，分開複製去程/回程時每則各放； v1.2.9：包車照確認版示意圖：①「每天用車時數」改「用車時數」，新增「超時緩衝（分鐘）」預設15；②客人確認文字：有行程只放行程內容、「包車（用車N小時）」、費用改「基本車資（含N小時）」＋超時費用＋超時規則、訂車人資訊(統編公司／訂車人／電話)放在最後面；需gas v2.2.448； v1.2.8：行程新增「包車」：上車/下車地點(下車空白＝回上車地點)、每天用車時數、天數、超時每小時、住宿補貼(每晚)、行程內容(可用「第2天」分段)；多天每天一張單(-D1、-D2…)；確認視窗與客人確認文字顯示包車明細與總額(每天車資×天數＋住宿補貼)；需gas v2.2.447； v1.2.7：①建立成功後，客人確認文字改用預約單「實際存的」日期時間產生(後端回傳savedTrips)，跟表單不一致時先跳紅色警告；②成功視窗最上面大字顯示系統存的乘車日期時間；③所有「傳給客人的確認文字」框改唯讀並註明「改這裡不會改到預約單」，要改請回表單或中控台「修改資料」(起因：NA-C-202610201028AEDW 系統存12:00、傳給客人的文字09:00)，需gas v2.2.446； v1.2.6：①折扣項目選「回程／去回程各扣」但沒勾同時預約回程(例如單號複製後單獨訂回程)不再被擋，直接扣在這一趟；②新增「＋預約來回優惠 -$100」快速鈕；③新增「我是（客服名稱）」欄位(記住)，每筆折扣後端都記錄是哪位客服；④補訂回程視窗可勾「給預約來回優惠 -$100」；v1.2.5：胖胖箱尺寸改選填(客人預約頁不再收尺寸)；載入舊單時保留客人預約頁新增的「長型／其他」細項、客人文字也會顯示出來； // v1.2.4：客人文字的備註照原樣顯示(「空白收據」不再被改寫成「需開立收據」)； v1.2.3：「補訂回程」的回程航班欄位強制英文大寫；v1.2.2：加點只是航廈名稱(第一航廈/第二航廈)時不帶乘車人聯絡資料；v1.2.1：「地址1／地址2…」沒填聯絡人的地址預設帶乘車人姓名＋電話；v1.2.0：新增「➕ 補訂回程」(客人先訂單趟、之後才訂回程：原單改成 單號-A、新增 單號-B，同中控台功能，需gas v2.2.420)；接送機有加點時，客人確認文字／預約明細圖改成像司機系統「地址1／地址2／地址3…」依行車順序編號、每個地址下一行「聯絡 姓名 電話」(行事曆、客人卡片同步，需gas v2.2.428)；v1.1.3：新增「帳務備註」欄(選固定客戶範本會自動帶入「固定客戶」表的「帳務備註」欄，複製舊單也會帶，只有客服/中控看得到，司機看不到；需gas v2.2.423)； // v1.1.2：路線的箭頭改成「→ 」(後面多一個空格，跟系統卡片一樣)； // v1.1.1：客人確認文字(預約成功通知)單程拿掉「航班編號／接送機場／加點地址」，接送地址改成「起點→加點→終點」一條路線，回程整條反過來； // v1.1.0：複製舊單／帶入另一腿時，姓名欄只放名字、稱謂自動選進「稱謂」下拉(不再整串帶「王小姐」)(搭配gas v2.2.419更準，沒更新也會自己拆)； // v1.0.99：行李欄位順序改「大型→中型→登機」； // v1.0.98：貼上客人訊息解析地址時，自動拿掉地址尾巴的手機/市話(例如「…4樓之2；0912580590」)； v1.0.97：多台車(C2起)每台可選填不同的乘車人姓名／稱謂／電話／地址／加點(預設收合、空白沿用C1，訂車人維持C1，需gas v2.2.411)。 v1.0.96：車型選單補上「New Alphard 40系」(原本只有小車/大車/進口商務車，跟客人訂車頁不一致；第2台起的車型也同步)，貼文字解析車型時Alphard歸到New Alphard 40系、不再被當成進口商務車。 // v1.0.95：新增「特約／月結企業客戶」欄(輸入統編或特約代號，查到公司後帶入、付款方式改月結簽單，需gas v2.2.407)；  v1.0.94：數字欄位(車資等)拿掉上下箭頭，滾輪/方向鍵不會再改數字； v1.0.93：航班欄位(去程/回程)手機鍵盤預設英文＋自動大寫； v1.0.92：來回預約新增「回程機場」(預設同去程)，機場不同時回程單存回程機場、航廈T1/T2依各趟機場決定、確認畫面/客人確認文字回程顯示回程機場，複製舊單會帶回程機場(需gas v2.2.393)； v1.0.91：行李分類改版——登機/托運中型(21-26吋)/托運大型(27-29吋)三個欄位，另有「含推車」「含胖胖箱(+尺寸)」細項(包含在大型內)；客人確認文字、預約明細圖、確認視窗行李改成「登機 1 + 中型 1 + 大型 2」，細項另起一行「含 …」；載入舊單會帶回細項(需gas v2.2.390)； v1.0.90：修正客人確認文字「特殊備註」只要備註內有「收據」兩個字就整段被換成「需開立收據」，其他備註內容消失；現在只把含收據的片段換成「需開立收據」，其餘內容保留； v1.0.89：預約明細圖片資訊欄有選舉牌時多一列「舉牌」(需gas v2.2.388)； v1.0.88：「對話文字快速帶入」移到頁面最上面，標題可點擊收折/展開(記住上次狀態)； v1.0.87：新增「訂車人同乘客」勾選(預設勾選＝跟以前一樣)，取消勾選可另外填訂車人姓名/稱謂/電話(代訂)；折扣碼查詢用訂車人電話；訂車人與乘客不同時客人確認文字多一行「訂車貴賓」；載入舊單會帶回訂車人(需gas v2.2.369)； v1.0.86：客人確認文字改成顯示每個地址下面的「聯絡人 電話」(原本會拿掉)，聯絡人欄提示字改成「客人確認文字會顯示此聯絡人與電話；司機端只看得到電話圖示」(需gas v2.2.367)； v1.0.85：每個地址(接送地址/起點/終點/各加點)可展開填「聯絡人稱呼＋電話」，存成「地址（聯絡：王小姐 0912-345-678）」，司機端自動拆成獨立一行可直接撥打；客人確認文字會拿掉這段，不外流；v1.0.84：建立成功後的「客人確認文字」來回單可分開複製「去程」「回程」或「兩則合併」(單台來回、多台車每一台都適用)；v1.0.83：修正「其他車輛設定」(C2起各台車型/車資/折扣)原本放在頁面上方、往下捲看不到，改放在「車輛台數」正下方，選台數後自動捲到那裡；v1.0.82：新增「車輛台數」(多台車)：C2 起各自車型/車資/回程車資/現收/折扣/加值，確認視窗逐台列出，建立後每台一份客人確認文字，單號=基底-C1/-C2…(需gas v2.2.360)；v1.0.81：電話可填分機(ext.56082、#13、分機13、轉13 都會整理成「03-571-2121 #56082」)，司機撥號會自動帶分機；v1.0.80：電話欄可輸入市話(02-1234-5678、03-123-4567…)，新增「客人沒有電話」勾選(記為0900-000-000，司機端顯示無電話，客人確認文字顯示「無」)；v1.0.79：①不填航班編號、只選航廈時，航廈也會送出(顯示「航廈 T2」)，編輯舊單時會拆回航廈欄位 ②金額欄位拿掉右邊上下箭頭、滾輪不會再改到金額。 v1.0.78：依使用者要求，同時預約來回有加點時，回程的行程順序要跟去程相反(去程 新竹→竹北(加點)→機場，回程 機場→竹北→新竹)：送出前的確認預覽，回程那腿的行程/加點改成顯示反轉後的順序(跟後端gas.html v2.2.345實際寫入一致)，去程與沒有加點的預約不變。 v1.0.77：依使用者要求，航班編號旁邊新增「航廈」選單(第一航廈T1/第二航廈T2/不確定，幫我查詢)，只有選「桃園機場」才出現，有填航班編號就一定要選(沒選送出會跳出缺漏欄位提示)；去程/回程各一個；選了以「航班｜T1/T2/？」(例如CI108｜T2)接在航班編號後面送出，複製舊單/載入舊單時會把已存的「CI108｜T2」拆回兩個欄位。 v1.0.76： 🚨修正buildOrderFeeRows來回程「來回總額」算錯的問題：客服用「補套用折扣碼」只對來回其中一腿單獨套用時(去程/回程的折扣碼/折扣金額欄位各自獨立)，原本只扣這一腿自己的discountAmount，另一腿單獨套用的那組折扣完全沒被扣到，導致來回總額比實際應付多。修正：合併去程/回程兩腿各自的discountAmt，「來回總額」的扣除改用合併後的金額。跟gas.html v2.2.292 buildBookingFeeContents_、admin.html buildReservationUpdateFeePreview同一套邏輯
     // v1.0.72 - 新增「複製舊單，快速建立新預約」功能：取消的訂單客人又想用同樣行程重新預約時(只是要換日期/時間)，不用整張表單重填，填舊單號查詢後，客人資料/地址/車型/人數行李/金額/加值折扣項目會整包帶入下面表單，唯獨日期時間留白由客服自行填寫新的時段。跟既有的「補建遺漏的去程/回程」是兩個獨立功能：那個查完會用recoveryBaseId/recoveryLegSuffix掛回舊單底下(維持-A/-B配對)，這個完全不動那兩個欄位，送出後一律是全新單號，不影響原本那筆舊單。實作參考fetchRecoveryAutoFill同一套用getManualBookingTextData查單、setValue逐欄位帶入的做法，額外處理了：單程行程起訖點分別對應到address/airport欄位、回程行程/金額/航班另外從回程那筆資料帶入、加值服務用parseStoredFeeExtras依去程/回程分別還原明細、折扣只取去程那筆避免兩腿重複記的折扣被加乘兩次、現場收現金額只在付款方式真的需要時才帶入
     // 「固定客戶範本」選擇改成自訂清單，不再用原生下拉選單(在手機上選項一長就變成一長串塞在一起完全看不清楚)。改成一張張獨立卡片：來源標籤(粉紅底)+姓名+電話在同一行，地址另起一行，點擊即可帶入，選中的那筆會highlight。原本的select仍保留(隱藏)當作資料狀態，不影響既有的applyTemplate等邏輯
     // 不再用 Google callback 機制初始化地圖（callback 容易撞上 async 腳本執行時機競速問題，
@@ -927,6 +939,65 @@
     const money = v => Number(String(v || "").replace(/[^\d.-]/g, "")) || 0;
     let lastCustomerMessage = "";
 
+    // ---------- v1.2.44：單程／來回二選一(放在行程下面)；第二趟粉紅框、欄位照第一趟順序、直接寫出第二趟路線 ----------
+    function initReturnUi_() {
+      const wrap = $("rtSegWrap"), stWrap = $("serviceType").closest("div");
+      if (wrap && stWrap && stWrap.parentNode) stWrap.parentNode.insertBefore(wrap, stWrap.nextSibling);
+      wrap.querySelectorAll("[data-rt]").forEach(b => b.addEventListener("click", ev => {
+        ev.preventDefault();
+        const on = b.dataset.rt === "1";
+        if ($("hasReturn").checked !== on) { $("hasReturn").checked = on; $("hasReturn").dispatchEvent(new Event("change")); }
+        syncRt();
+      }));
+      const panel = $("returnPanel"); panel.classList.add("rt-card");
+      const oldTitle = panel.querySelector(".section-title");
+      if (oldTitle) oldTitle.outerHTML = '<div class="rt-head"><b>第二趟｜<span data-mt2>接機</span></b><a href="#" id="rtTypeLink">改行程類型 ▾</a></div>';
+      const grid = panel.querySelector(".grid-form");
+      const stw = $("returnServiceTypeWrap"); stw.style.display = "none"; // 用 style 藏，不跟原本的 hidden 切換打架
+      $("rtTypeLink").addEventListener("click", ev => { ev.preventDefault(); stw.style.display = stw.style.display === "none" ? "" : "none"; });
+      const lab = (el, html) => { const l = el && el.querySelector("label"); if (l) l.innerHTML = html; };
+      const dateDiv = $("returnDate").parentElement, timeDiv = $("returnHour").closest(".time-pair").parentElement, fareDiv = $("returnFare").parentElement;
+      lab(dateDiv, "日期"); lab(timeDiv, '<span id="rtTimeLab">時間</span>'); lab($("returnAirportWrap"), "機場"); lab($("returnCarQuickWrap"), "車型");
+      const fl = document.querySelector('label[for="returnFlightNumber"]'); if (fl) fl.textContent = "航班";
+      const tl = document.querySelector('label[for="returnFlightTerminal"]'); if (tl) tl.textContent = "航廈（桃園機場）";
+      const fareLab = fareDiv.querySelector("label"); if (fareLab) fareLab.innerHTML = '車資 <span class="c1-pill hidden">第1台 C1</span>';
+      const ah = $("returnAirportWrap").querySelector(".hint"); if (ah) ah.textContent = "機場不同時，車資請填這個機場的報價";
+      const ch = $("returnCarQuickWrap").querySelector(".hint"); if (ch) ch.textContent = "只有車型不一樣選這裡；地址、人數也不一樣請勾最下面的框";
+      const route = document.createElement("div"); route.className = "full"; route.innerHTML = '<div class="rt-route" id="rtRoute"></div>';
+      const diffDiv = $("returnDiff").closest(".full");
+      [stw, dateDiv, timeDiv, $("returnAirportWrap"), $("returnFlightNumberWrap"), $("returnCarQuickWrap"), fareDiv, route, diffDiv].forEach(el => { if (el) grid.appendChild(el); });
+      const dl = diffDiv.querySelector("label.pill"); if (dl) { Array.from(dl.childNodes).forEach(n => { if (n !== $("returnDiff")) dl.removeChild(n); }); dl.appendChild(document.createTextNode(" 第二趟的地址／車型／人數行李跟第一趟不一樣")); } // 只換字，勾選框不動(事件還在)
+      const dh = diffDiv.querySelector(".hint"); if (dh) dh.textContent = "沒勾＝第二趟就是第一趟反過來、同車型同人數行李（上面紫框的路線）。";
+      const short = a => String(a || "").replace(/（聯絡[^）]*）/g, "").replace(/\(聯絡[^)]*\)/g, "").trim();
+      function syncRt() {
+        const on = $("hasReturn").checked;
+        wrap.querySelectorAll("[data-rt]").forEach(b => b.classList.toggle("on", (b.dataset.rt === "1") === on));
+        if (!on) return;
+        const st = $("serviceType").value, rt = st === "單程" ? "單程" : $("returnServiceType").value;
+        const tlb = $("rtTimeLab"); if (tlb) tlb.textContent = rt === "接機" ? "時間（班機抵達）" : "時間（上車）";
+        const ap = $("airport").value || "桃園機場", car = $("carType").value, fare = Number($("fare").value) || 0;
+        const o0 = $("returnAirport").options[0]; if (o0) o0.textContent = `同第一趟（${ap}）`;
+        const c0 = $("returnCarTypeQuick").options[0]; if (c0) c0.textContent = `同第一趟（${car}）`;
+        $("returnFare").placeholder = fare ? `不填＝同第一趟 $${fare.toLocaleString()}` : "不填＝同第一趟";
+        const el = $("rtRoute"); if (!el) return;
+        if ($("returnDiff").checked) { el.parentElement.classList.add("hidden"); return; }
+        el.parentElement.classList.remove("hidden");
+        let pts;
+        try {
+          if (st === "單程") { const ex = (typeof extraStops !== "undefined" ? extraStops : []).map(short).filter(Boolean); pts = [short(composeFromSlot("oneWayEnd", "end"))].concat(ex.slice().reverse(), [short(composeFromSlot("oneWayStart", "start"))]); }
+          else {
+            const addrs = [short(composeFromSlot("address", "main"))].concat((typeof extraStops !== "undefined" ? extraStops : []).map(short)).filter(Boolean);
+            const rap = $("returnAirport").value || ap;
+            pts = rt === "接機" ? [rap].concat(addrs.slice().reverse()) : addrs.concat([rap]);
+          }
+        } catch (e) { pts = []; }
+        pts = pts.map(x => x || "（地址未填）");
+        el.innerHTML = `${escapeHtml(pts.join(" → "))}<small>第二趟路線（第一趟反過來、同人數行李）</small>`;
+      }
+      window.syncRtUi_ = syncRt;
+      $("hasReturn").addEventListener("change", syncRt);
+      syncRt(); setInterval(syncRt, 800);
+    }
     // ---------- v1.2.42：版面整理：工具收成一排按鈕(一次開一個)；必填三塊編號；加值、折扣收合＋摘要 ----------
     function initLayout_() {
       const secOf = el => el && el.closest ? el.closest("section") : null;
@@ -1016,6 +1087,7 @@
       $("addReturnToggle").addEventListener("click", () => $("addReturnBody").classList.toggle("hidden"));
       initOperatorName_();
       try { initLayout_(); } catch (layoutErr) { console.warn("版面整理失敗", layoutErr); }
+      try { initReturnUi_(); } catch (rtErr) { console.warn("來回版面失敗", rtErr); }
       $("addReturnDiscountBtn").addEventListener("click", () => addDiscountItem("預約來回優惠", 100, $("hasReturn").checked ? "return" : "outbound"));
       $("addReturnBtn").addEventListener("click", openQuickAddReturnLeg);
       initTimeSelects();
@@ -1385,7 +1457,10 @@
       ["customerName", "phone", "rideDate", "rideTime", "address", "fare"].forEach(key => {
         if (!result[key]) missing.push({ customerName: "姓名", phone: "電話", rideDate: "日期", rideTime: "時間", address: "地址", fare: "車資" }[key]);
       });
+      if (result.flightDepart) { ["rideHour", "rideMinute"].forEach(id => { const el = $(id); if (!el) return; el.style.outline = "2px solid #C2416B"; el.addEventListener("change", () => { el.style.outline = ""; }, { once: true }); }); }
+      if (result.flightDepart) { const i = missing.indexOf("時間"); if (i !== -1) missing.splice(i, 1); missing.unshift(`<b style="color:#A8345A">上車時間（訊息寫的 ${result.flightDepart} 是航班起飛時間，不是上車時間）</b>`); }
       if (result.titleGuessed) missing.push("稱謂(訊息沒寫，先帶先生)");
+      if (rt && rt.fare && Number(rt.fare) < 600) missing.push(`<b style="color:#A8345A">另一趟車資 $${rt.fare} 偏低，請確認（訊息原文：${escapeHtml(((text.match(/回程[^\n]{0,12}/) || [""])[0]))}）</b>`);
       if (rt && (rt.rideDate || rt.rideTime)) {
         if (!rt.rideTime) missing.push("另一趟時間");
         if (!rt.fare) missing.push("另一趟車資");
@@ -1448,6 +1523,12 @@
       const parsedDateTime = parseDateTimeFromText(text);
       result.rideDate = normalizeParsedDate(parseLabeledValue(lines, ["預約日期", "乘車日期", "用車日期", "日期"])) || parsedDateTime.date;
       result.rideTime = parseTripTime(lines, text, result.serviceType) || parsedDateTime.time;
+      // v1.2.43：送機寫的是「航班起飛時間」(例：CX407 08:20出發)不能直接當上車時間，留給客服填
+      if (result.serviceType === "送機" && result.rideTime) {
+        const hm = result.rideTime.replace(/^0/, "");
+        const fl = lines.find(l => /航班|班機|[A-Z]{2}\s?\d{2,4}/i.test(l) && (l.indexOf(result.rideTime) !== -1 || l.indexOf(hm) !== -1));
+        if (fl && /(起飛|出發|班機時間|航班時間)/.test(fl) && !/(上車|接送時間|出門|集合)/.test(fl)) { result.flightDepart = result.rideTime; result.rideTime = ""; }
+      }
       result.paxCount = parsePaxText(text);
       result.luggageCount = parseLuggageText(text);
       result.fare = parseFareText(text);
@@ -1494,10 +1575,20 @@
         if (labeled) return labeled[1].trim();
       }
       const phoneRegex = /(?:\(|（)?\s*(09\d{2}[-\s]?\d{3}[-\s]?\d{3})\s*(?:\)|）)?/;
+      // v1.2.43：電話那一行沒名字(「電話:0927818887」)→ 看前後一行是不是單獨一個人名(例：湯羽涵)
+      const NOT_NAME = /^(謝謝|感謝|您好|你好|資訊如下|如下|去程|回程|送機|接機|地址|電話|手機|行李|航班|日期|時間|備註|麻煩|拜託|請問|報價|安排|收到|好的|沒問題)/;
+      const SURNAME = "陳林黃張李王吳劉蔡楊許鄭謝洪郭邱曾廖賴徐周葉蘇莊呂江何蕭羅高潘簡朱鍾游彭詹胡施沈余盧梁趙顏柯翁魏孫戴范方宋鄧杜傅侯曹薛丁卓阮馬董温唐藍石蔣古紀姚連馮歐程湯黃田康姜白汪鄒尤巫鐘黎涂龔嚴韓袁金童陸夏柳凃邵錢伍倪溫";
+      const looksName = s2 => /^[\u4e00-\u9fa5]{2,4}$/.test(s2) && !NOT_NAME.test(s2) && SURNAME.indexOf(s2.charAt(0)) !== -1;
+      for (let li = 0; li < lines.length; li++) {
+        if (!phoneRegex.test(lines[li])) continue;
+        const rest = lines[li].replace(phoneRegex, "").replace(/^(電話|手機|行動電話|聯絡電話|連絡電話|tel|phone)\s*[:：]?\s*/i, "").replace(/[()（）【】\[\]：:，,。\s]/g, "");
+        if (!rest) { const near = [lines[li + 1], lines[li - 1]].map(x => String(x || "").replace(/[。，,.\s]/g, "")).find(looksName); if (near) return near; }
+      }
       for (const line of lines) {
         if (!phoneRegex.test(line)) continue;
         let candidate = line.replace(phoneRegex, "");
         candidate = candidate
+          .replace(/^(電話|手機|行動電話|聯絡電話|連絡電話)\s*[:：]?\s*/g, "")
           .replace(/^(乘車人員|乘客姓名|乘車人|聯絡人|姓名|乘客|客人)\s*[:：]?\s*/g, "")
           .replace(/[()（）【】\[\]：:，,。]/g, " ")
           .replace(/\s+/g, " ")
@@ -1689,6 +1780,16 @@
     }
 
     function parseLuggageText(text) {
+      // v1.2.43：「小行李 一件」「大行李2件」「中型1」中文數字也看得懂；只看有寫行李／箱／登機的那幾行
+      const lugLines = String(text || "").split(/\n+/).filter(l => /行李|箱|登機|手提/.test(l) && !/^(地址|電話|航班|去程航班|回程航班)/.test(l.trim()))
+        .map(l => l.replace(/([一二兩三四五六七八九十]{1,3})\s*(件|個|箱|咖|只)/g, (m, n, u) => chineseNumberToInt(n) + u)).join("\n");
+      if (lugLines) {
+        const g = re => { const m = lugLines.match(re); return m ? Number(m[1] || m[2]) || 0 : 0; };
+        const L2 = g(/(?:大行李|大箱|大件|大型|托運)\s*[:：x×*]?\s*(\d+)|(\d+)\s*(?:個|件|箱|只)?\s*(?:大行李|大箱|大件|大型)/);
+        const M2 = g(/(?:中行李|中箱|中件|中型)\s*[:：x×*]?\s*(\d+)|(\d+)\s*(?:個|件|箱|只)?\s*(?:中行李|中箱|中件|中型)/);
+        const C2 = g(/(?:小行李|小箱|小件|登機箱|登機|手提)\s*[:：x×*]?\s*(\d+)|(\d+)\s*(?:個|件|箱|只)?\s*(?:小行李|小箱|小件|登機箱|登機|手提)/);
+        if (L2 || M2 || C2) return `${L2}大 ${M2}中 ${C2}登機`;
+      }
       const segment = (String(text || "").match(/(?:行李|行李件數|行李箱|去程)\s*[:：]?\s*([^\n，。]+)/) || [])[1] || "";
       const source = segment || text;
       const large = (String(source).match(/(\d+)\s*(?:個|件)?\s*(?:大的|大箱|大行李|大件|大)/) || [])[1] || "0";
@@ -1734,6 +1835,15 @@
         heads.length = 0;
         lines.forEach((line, i) => { if (/^(行程|服務|類型|服務類型)\s*[:：]/.test(line)) heads.push({ i, word: line.replace(/^[^:：]*[:：]\s*/, "") }); });
       }
+      // v1.2.43：「去程航班：12/6 CX407 08:20出發」「回程航班：12/7 CX402 20:10抵達」這種每一行前面寫去程／回程(不是獨立標題行)
+      if (heads.length < 2) {
+        const OUT = /^(去程|送機|出國|第一趟|出發)/, RET = /^(回程|接機|回國|第二趟|返程)/, D = /(\d{1,2})\s*(?:[\/\-／]|月)\s*(\d{1,2})/;
+        const outL = lines.filter(l => OUT.test(l)), retL = lines.filter(l => RET.test(l));
+        if (outL.some(l => D.test(l)) && retL.some(l => D.test(l))) {
+          const common = lines.filter(l => !OUT.test(l) && !RET.test(l));
+          return { common: common.join("\n"), outbound: { head: outL.find(l => D.test(l)), text: outL.join("\n") }, ret: { head: retL.find(l => D.test(l)), text: retL.join("\n") } };
+        }
+      }
       if (heads.length < 2) return null;
       const secs = heads.slice(0, 2).map((h, k) => {
         const end = k === 0 ? heads[1].i : lines.length;
@@ -1752,6 +1862,13 @@
       if (iP !== -1) return "接機";
       if (/機場\s*(➔|→|->|到)/.test(w)) return "接機";
       if (/(➔|→|->|到)\s*\S*機場/.test(w)) return "送機";
+      // v1.2.43：去程／回程：先看這一段寫「出發／起飛」還是「抵達／落地」，都沒寫就去程＝送機、回程＝接機
+      if (/^(去程|回程|第一趟|第二趟|返程|出發)/.test(w)) {
+        const st = String(sectionText || "");
+        if (/(出發|起飛|送機|出國)/.test(st) && !/(抵達|落地|到達|接機|回國)/.test(st)) return "送機";
+        if (/(抵達|落地|到達|接機|回國)/.test(st) && !/(出發|起飛|送機|出國)/.test(st)) return "接機";
+        return /^(去程|第一趟|出發)/.test(w) ? "送機" : "接機";
+      }
       return parseServiceType(sectionText);
     }
 
@@ -2746,8 +2863,8 @@
                 ${oneWay ? "" : flightRow(false, "", c.airport, c.flight, c.terminal)}
               </div>
               ${carStopsHtml_(c, i)}
-              <div class="mt-2"><label class="pill"><input type="checkbox" data-car="${i}" data-field="hasReturn" data-rerender="1" ${c.hasReturn ? "checked" : ""}> 這台同時預約來回（另一趟：${carReturnType_(c)}）</label></div>
-              ${c.hasReturn ? `<div class="pb-inner"><div class="grid grid-cols-2 gap-1.5">
+              <div class="mt-2"><span class="rt-q">這台單程還是來回？</span><span class="rt-btns"><button type="button" data-car-rt="${i}" data-v="0" class="${c.hasReturn ? "" : "on"}">單程</button><button type="button" data-car-rt="${i}" data-v="1" class="${c.hasReturn ? "on" : ""}">來回（${cn.t1}＋${cn.t2}）</button></span></div>
+              ${c.hasReturn ? `<div class="pb-inner" style="border:2px solid #C2416B;background:#FFFBFC;border-radius:12px;padding:10px;margin-top:8px"><div style="color:#A8345A;font-weight:900;font-size:14px;margin-bottom:4px">第二趟｜${carReturnType_(c)}</div><div class="grid grid-cols-2 gap-1.5">
                 <div><div class="pb-lab">${cn.t2}日期</div><input type="date" value="${escapeHtml(c.returnDate || "")}" data-car="${i}" data-field="returnDate"></div>
                 <div><div class="pb-lab">${cn.t2}時間（24小時）</div>${timeSel_(i, "returnTime", c.returnTime)}</div>
                 ${oneWay ? "" : flightRow(true, cn.t2, c.returnAirport, c.returnFlight, c.returnTerminal)}
@@ -2963,6 +3080,8 @@
       wrap.addEventListener("input", e => { if (e.target.matches("[data-field]") && e.target.type !== "checkbox" && e.target.tagName !== "SELECT") onField(e.target, false); });
       wrap.addEventListener("change", e => { if (e.target.matches("[data-field]")) onField(e.target, true); });
       wrap.addEventListener("click", e => {
+        const crt = e.target.closest("[data-car-rt]");
+        if (crt) { e.preventDefault(); const car = extraCars[Number(crt.dataset.carRt)]; if (car) { car.hasReturn = crt.dataset.v === "1"; try { syncCarDualFee_(car); } catch (er) {} renderExtraCars(); updateSummary(); } return; } // v1.2.44
         const f2 = e.target.closest("[data-car-fl2]");
         if (f2) { e.preventDefault(); const car = extraCars[Number(f2.dataset.carFl2)]; if (car) { const r = f2.dataset.ret === "1", on = f2.dataset.on === "1"; car[r ? "rfl2" : "fl2"] = on; if (!on) { car[r ? "returnFlight2" : "flight2"] = ""; car[r ? "returnTerminal2" : "terminal2"] = ""; } syncCarDualFee_(car); renderExtraCars(); updateSummary(); } return; }
         const tp = e.target.closest("[data-car-type]");
