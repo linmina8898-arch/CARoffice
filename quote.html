@@ -265,7 +265,7 @@
     </div>
   </div>
   <script>
-    const APP_VERSION = "quote-v1.0.28"; // v1.0.28：地址1、地址2…集中在「接送地址」一區(附行車順序提示)；取得報價後畫面直接出「報價卡」可截圖給客人，「報價單圖片」也用同一張。舊 v1.0.27：「去程／回程」改成「送機／接機」(另一趟)，費用分組跟著後端新的前綴；需gas v2.2.495； v1.0.26  v1.0.26：新配色(紫色＋莓果色)，原本粉紅改莓果、淡紫底改灰白； v1.0.25：「加點站」改叫「其他地址（地址2起）」，報價文字／圖片的「加點：」改「其他地址：」(費用名稱「加點費」不變)； v1.0.24：報價圖片標題底色由#574266統一改成品牌主紫#553F62； v1.0.23：急單加價等「有金額又有備註」的項目，報價文字／畫面／圖片都同時顯示金額(+NT$500)與備註，明細加起來等於預估總額。 v1.0.22：加點費自動試算的起點改帶「縣市＋鄉鎮區＋地址」(跟客人預約系統一致，以前只用地址文字導致算出不同距離與加點費)，改地區也會重算。 v1.0.21：車型顯示名稱跟客人訂車頁一致(New Alphard 40系、進口商務車不再帶括號)。 // 新增「單程」(多接送點)與「包車」(可填行程、緩衝/超時、跨夜住宿補貼)報價：金額由客服手動填，可同時報2種車型，座椅/增高墊每張$200；文字版與圖片版同步支援
+    const APP_VERSION = "quote-v1.0.29"; // v1.0.29：加點距離下面寫出 Google 實際對到的兩個地址，沒對到門牌(地址打錯)時紅字提醒。舊 v1.0.28：地址1、地址2…集中在「接送地址」一區(附行車順序提示)；取得報價後畫面直接出「報價卡」可截圖給客人，「報價單圖片」也用同一張。舊 v1.0.27：「去程／回程」改成「送機／接機」(另一趟)，費用分組跟著後端新的前綴；需gas v2.2.495； v1.0.26  v1.0.26：新配色(紫色＋莓果色)，原本粉紅改莓果、淡紫底改灰白； v1.0.25：「加點站」改叫「其他地址（地址2起）」，報價文字／圖片的「加點：」改「其他地址：」(費用名稱「加點費」不變)； v1.0.24：報價圖片標題底色由#574266統一改成品牌主紫#553F62； v1.0.23：急單加價等「有金額又有備註」的項目，報價文字／畫面／圖片都同時顯示金額(+NT$500)與備註，明細加起來等於預估總額。 v1.0.22：加點費自動試算的起點改帶「縣市＋鄉鎮區＋地址」(跟客人預約系統一致，以前只用地址文字導致算出不同距離與加點費)，改地區也會重算。 v1.0.21：車型顯示名稱跟客人訂車頁一致(New Alphard 40系、進口商務車不再帶括號)。 // 新增「單程」(多接送點)與「包車」(可填行程、緩衝/超時、跨夜住宿補貼)報價：金額由客服手動填，可同時報2種車型，座椅/增高墊每張$200；文字版與圖片版同步支援
     const GAS_URL = "https://script.google.com/macros/s/AKfycbz6wgk6T8ypEI1pW5ih7M3Bom54Tu7unv-sc_ldFtPSBWw4yAbahs70GErKGpsRqcG3/exec";
     const BOOKING_URL = location.href.includes("quote.html") ? location.href.replace("quote.html", "index.html") : "index.html";
     let priceRows = [];
@@ -405,6 +405,14 @@
             const units = Math.ceil(distanceKm / 5) || 1;
             const fee = isSameCity ? (units * 100) : (200 + units * 100);
             el.textContent = `實際駕車距離約 ${distanceKm.toFixed(1)} 公里，建議加點費 $${fee.toLocaleString()}`;
+            // v1.0.29：寫出 Google 實際對到的兩個地址；地址打錯(例：竹北市「竹」中正東路)時 Google 可能只對到「竹北市」中心點，距離就不準
+            try {
+              const oa = String((response.originAddresses || [])[0] || ""), da = String((response.destinationAddresses || [])[0] || "");
+              const vague = a => !/\d+\s*號|\d+號|[路街道段巷弄]\d|No\.|\d+/.test(a.replace(/^\d{3,6}/, "").replace(/台灣|臺灣|Taiwan/gi, ""));
+              const shortA = a => a.replace(/^\d{3,6}\s*/, "").replace(/^(台灣|臺灣)\s*/, "");
+              const warn = [vague(oa) ? "地址1" : "", vague(da) ? "地址2" : ""].filter(Boolean);
+              el.insertAdjacentHTML("beforeend", `<div style="margin-top:3px;color:${warn.length ? "#A8345A" : "#8E8E93"}">${warn.length ? `⚠ Google 沒找到${warn.join("、")}的門牌，只對到大概位置，距離可能不準，請檢查地址有沒有打錯<br>` : ""}Google 對到：${escapeQuoteHtml(shortA(oa))} → ${escapeQuoteHtml(shortA(da))}</div>`);
+            } catch (e) {}
             if (extraStops[idx] && !extraStops[idx].feeManuallyEdited) {
               extraStops[idx].fee = fee;
               // 這裡不能整個重新renderExtraStops()，那樣會把上面剛寫好的距離提示文字整個洗掉
