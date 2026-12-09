@@ -73,14 +73,23 @@
             <input id="rideTime" type="hidden" value="09:00">
           </div>
         </div>
-        <div data-mode="airport">
-          <label class="label">主要地區</label>
-          <input id="mainZone" list="zoneList" class="field focus-ring" placeholder="輸入或選擇，例如 300 新竹市東區">
-          <datalist id="zoneList"></datalist>
-        </div>
-        <div data-mode="airport">
-          <label class="label">提供給客人的地址文字</label>
-          <input id="mainAddress" class="field focus-ring" placeholder="例如：新竹市東區關新路">
+        <div data-mode="airport" class="space-y-2" style="border-top:1px solid #F0EDF2;padding-top:10px">
+          <div class="text-sm font-semibold text-[#553f62]">接送地址（照行車順序）</div>
+          <div class="border border-gray-200 rounded-xl p-2.5 space-y-2">
+            <div class="text-xs font-bold"><span style="background:#553F62;color:#fff;border-radius:6px;padding:1px 7px">地址1</span></div>
+            <div>
+              <label class="label">主要地區</label>
+              <input id="mainZone" list="zoneList" class="field focus-ring" placeholder="輸入或選擇，例如 300 新竹市東區">
+              <datalist id="zoneList"></datalist>
+            </div>
+            <div>
+              <label class="label">提供給客人的地址文字</label>
+              <input id="mainAddress" class="field focus-ring" placeholder="例如：新竹市東區關新路">
+            </div>
+          </div>
+          <div id="extraStopsList" class="space-y-2"></div>
+          <button type="button" id="addExtraStopBtn" class="w-full border border-dashed border-[#C6C6C8] text-[#553f62] rounded-xl py-2 text-sm">＋ 新增地址（地址2起，加點費寫在旁邊）</button>
+          <div id="routeHint" class="text-xs text-gray-500"></div>
         </div>
         <div>
           <label class="label">車型</label>
@@ -197,11 +206,6 @@
           <input id="signboard" type="checkbox" class="accent-[#553f62]">
           舉牌服務
         </label>
-        <div>
-          <label class="label">其他地址（地址2起，可新增多筆，沒有可留空）</label>
-          <div id="extraStopsList" class="space-y-2 mt-1"></div>
-          <button type="button" id="addExtraStopBtn" class="mt-2 w-full border border-dashed border-[#C6C6C8] text-[#553f62] rounded-xl py-2 text-sm">＋ 新增地址</button>
-        </div>
         <div id="returnBlock" class="hidden border-t border-gray-100 pt-3 space-y-3">
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -239,6 +243,10 @@
           請先選擇地區後按「取得報價」。
         </div>
       </div>
+      <div id="quoteCardWrap" class="hidden">
+        <div class="text-xs text-gray-500 mb-2 px-1">報價卡：直接截圖這張傳給客人</div>
+        <div id="quoteCard"></div>
+      </div>
       <div class="card p-4 bg-[#F8F8FA]">
         <h2 class="text-sm font-semibold text-[#553f62] mb-2">將提供給客人的文字</h2>
         <textarea id="quoteText" class="w-full min-h-[230px] bg-white border border-[#E6E6E8] rounded-xl p-3 text-sm leading-relaxed focus-ring" readonly></textarea>
@@ -257,7 +265,7 @@
     </div>
   </div>
   <script>
-    const APP_VERSION = "quote-v1.0.27"; // v1.0.27：「去程／回程」改成「送機／接機」(另一趟)，費用分組跟著後端新的前綴；需gas v2.2.495； v1.0.26  v1.0.26：新配色(紫色＋莓果色)，原本粉紅改莓果、淡紫底改灰白； v1.0.25：「加點站」改叫「其他地址（地址2起）」，報價文字／圖片的「加點：」改「其他地址：」(費用名稱「加點費」不變)； v1.0.24：報價圖片標題底色由#574266統一改成品牌主紫#553F62； v1.0.23：急單加價等「有金額又有備註」的項目，報價文字／畫面／圖片都同時顯示金額(+NT$500)與備註，明細加起來等於預估總額。 v1.0.22：加點費自動試算的起點改帶「縣市＋鄉鎮區＋地址」(跟客人預約系統一致，以前只用地址文字導致算出不同距離與加點費)，改地區也會重算。 v1.0.21：車型顯示名稱跟客人訂車頁一致(New Alphard 40系、進口商務車不再帶括號)。 // 新增「單程」(多接送點)與「包車」(可填行程、緩衝/超時、跨夜住宿補貼)報價：金額由客服手動填，可同時報2種車型，座椅/增高墊每張$200；文字版與圖片版同步支援
+    const APP_VERSION = "quote-v1.0.28"; // v1.0.28：地址1、地址2…集中在「接送地址」一區(附行車順序提示)；取得報價後畫面直接出「報價卡」可截圖給客人，「報價單圖片」也用同一張。舊 v1.0.27：「去程／回程」改成「送機／接機」(另一趟)，費用分組跟著後端新的前綴；需gas v2.2.495； v1.0.26  v1.0.26：新配色(紫色＋莓果色)，原本粉紅改莓果、淡紫底改灰白； v1.0.25：「加點站」改叫「其他地址（地址2起）」，報價文字／圖片的「加點：」改「其他地址：」(費用名稱「加點費」不變)； v1.0.24：報價圖片標題底色由#574266統一改成品牌主紫#553F62； v1.0.23：急單加價等「有金額又有備註」的項目，報價文字／畫面／圖片都同時顯示金額(+NT$500)與備註，明細加起來等於預估總額。 v1.0.22：加點費自動試算的起點改帶「縣市＋鄉鎮區＋地址」(跟客人預約系統一致，以前只用地址文字導致算出不同距離與加點費)，改地區也會重算。 v1.0.21：車型顯示名稱跟客人訂車頁一致(New Alphard 40系、進口商務車不再帶括號)。 // 新增「單程」(多接送點)與「包車」(可填行程、緩衝/超時、跨夜住宿補貼)報價：金額由客服手動填，可同時報2種車型，座椅/增高墊每張$200；文字版與圖片版同步支援
     const GAS_URL = "https://script.google.com/macros/s/AKfycbz6wgk6T8ypEI1pW5ih7M3Bom54Tu7unv-sc_ldFtPSBWw4yAbahs70GErKGpsRqcG3/exec";
     const BOOKING_URL = location.href.includes("quote.html") ? location.href.replace("quote.html", "index.html") : "index.html";
     let priceRows = [];
@@ -278,14 +286,26 @@
     // 跟 index.html calculateDistanceFee() 同一套公式：抓 Google 實際駕車距離，
     // 同縣市每5公里$100，跨縣市另外+$200底價。這裡是「自動幫客服算一個建議值」，
     // 客服還是可以直接覆蓋每一站的費用欄位，不會被鎖死。
+    // v1.0.28：地址集中在「接送地址」一區，下面提示行車順序(送機 地址1→地址2→機場；接機倒過來)
+    function updateRouteHint_() {
+      const el = $("routeHint"); if (!el) return;
+      const n = extraStops.length + 1;
+      const addrs = Array.from({ length: n }, (_, i) => "地址" + (i + 1));
+      const ap = $("airport") ? ($("airport").value || "機場") : "機場";
+      const t = $("serviceType").value;
+      el.textContent = t === "接機" ? `接機：${[ap].concat(addrs.slice().reverse()).join(" → ")}` : (t === "送機" ? `送機：${addrs.concat([ap]).join(" → ")}` : "");
+    }
     function renderExtraStops() {
+      setTimeout(updateRouteHint_, 0);
       const wrap = $("extraStopsList");
       if (!extraStops.length) {
-        wrap.innerHTML = '<div class="text-xs text-gray-400">尚未加入其他地址</div>';
+        wrap.innerHTML = '';
+        updateRouteHint_();
         return;
       }
       wrap.innerHTML = extraStops.map((stop, idx) => `
         <div class="border border-gray-200 rounded-xl p-2.5">
+          <div class="text-xs font-bold mb-1.5"><span style="background:#C2416B;color:#fff;border-radius:6px;padding:1px 7px">地址${idx + 2}</span></div>
           <div class="grid grid-cols-[1fr_100px_36px] gap-2 items-center">
             <input type="text" value="${escapeQuoteHtml(stop.address)}" data-idx="${idx}" data-field="address" class="extra-stop-field field focus-ring !py-1.5 !text-sm" placeholder="地址">
             <input type="number" min="0" value="${stop.fee || ""}" data-idx="${idx}" data-field="fee" class="extra-stop-field field focus-ring !py-1.5 !text-sm" placeholder="費用">
@@ -529,6 +549,7 @@
       $("returnBlock").classList.add("hidden");
       $("feeList").innerHTML = manual ? "填好車資後按「取得報價」。" : "請先選擇地區後按「取得報價」。";
       $("quoteText").value = ""; $("btnCopy").disabled = true; $("btnImage").disabled = true; lastQuote = null;
+      if ($("quoteCardWrap")) $("quoteCardWrap").classList.add("hidden");
       updateCarTitles();
     }
     function updateCarTitles() {
@@ -757,6 +778,7 @@
     function renderQuote(payload, result) {
       lastQuote = { payload, result };
       if (result.manual) {
+        if ($("quoteCardWrap")) $("quoteCardWrap").classList.add("hidden");
         $("feeList").innerHTML = result.cars.map(car => `
           ${result.cars.length > 1 ? `<div class="font-semibold text-[#553f62] mt-2">${escapeQuoteHtml(car.name)}</div>` : ""}
           ${car.items.map(it => `<div class="money-row"><span>${escapeQuoteHtml(it.label)}</span><span>${escapeQuoteHtml(itemValueText(it, true) || money(it.amount, it.isExtra))}</span></div>`).join("")}
@@ -772,10 +794,61 @@
         return `<div class="money-row ${item.isTotal ? "total" : ""}"><span>${item.label}</span><span>${money(item.amount, item.isExtra)}</span></div>`;
       }).join("");
       $("feeList").innerHTML = rows;
+      try { $("quoteCard").innerHTML = buildQuoteCardHtml_(payload, result); $("quoteCardWrap").classList.remove("hidden"); } catch (e) { console.warn(e); }
       $("totalText").textContent = `$${Number(result.total || 0).toLocaleString("en-US")}`;
       $("quoteText").value = buildQuoteText(payload, result);
       $("btnCopy").disabled = false;
       $("btnImage").disabled = false;
+    }
+    // ===== v1.0.28：報價卡(畫面上直接截圖給客人；「報價單圖片」也用這一張) =====
+    function paxShort_(t) {
+      const m = String(t || "").match(/(\d+)大\s*(\d+)中\s*(\d+)小/); if (!m) return t || "";
+      return [["大人", m[1]], ["兒童", m[2]], ["幼童", m[3]]].filter(x => Number(x[1])).map(x => `${x[0]} ${x[1]}`).join("、") || "—";
+    }
+    function lugShort_(t) {
+      const m = String(t || "").match(/(\d+)大\s*(\d+)登機/); if (!m) return t || "";
+      return [["大行李", m[1]], ["登機箱", m[2]]].filter(x => Number(x[1])).map(x => `${x[0]} ${x[1]}`).join("、") || "無";
+    }
+    function quoteCardStops_(type, airport, main, extras) {
+      const addrs = [main].concat(extras).map((a, i) => ({ k: "地址" + (i + 1), v: a, cls: i ? "b" : "" }));
+      const ap = { k: "機場", v: airport, cls: "ap" };
+      return type === "接機" ? [ap].concat(addrs.slice().reverse()) : addrs.concat([ap]);
+    }
+    function buildQuoteCardHtml_(payload, result) {
+      const e = escapeQuoteHtml;
+      const P = "#553F62", BD = "#A8345A";
+      const extras = extraStops.map(s => String(s.address || "").trim()).filter(Boolean);
+      const dot = cls => cls === "ap" ? `background:#fff;border:2px solid ${P};width:10px;height:10px` : `background:${cls === "b" ? "#C2416B" : P};width:10px;height:10px`;
+      const routeHtml = (type, airport, main, ex) => `<div style="position:relative;padding-left:20px;margin:2px 0 10px">
+          <div style="position:absolute;left:5px;top:8px;bottom:10px;border-left:2px dotted #C9C2CF"></div>
+          ${quoteCardStops_(type, airport, main, ex).map(st => `<div style="position:relative;margin:0 0 7px;line-height:1.45"><span style="position:absolute;left:-20px;top:4px;border-radius:50%;box-sizing:border-box;${dot(st.cls)}"></span><div style="font-size:11px;color:#8E8E93">${st.k}</div><div style="font-size:14px;color:#2B2530">${e(st.v || "—")}</div></div>`).join("")}
+        </div>`;
+      const dt = (d, t) => [formatQuoteDate(d), t].filter(Boolean).join(" ");
+      const kv = (k, v) => `<div style="display:flex;gap:10px;padding:2px 0;font-size:13.5px;white-space:nowrap"><span style="color:#8E8E93;width:36px;flex:none">${k}</span><span style="color:#2B2530;white-space:normal">${e(v)}</span></div>`;
+      const fees = groupQuoteItems(result.items).map((g, gi, all) => `<div style="${gi < all.length - 1 ? "padding-bottom:6px;margin-bottom:6px;border-bottom:1px dashed #EEE;" : ""}">${g.map(it => `<div style="display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-size:13.5px"><span style="color:#2B2530">${e(it.label)}</span><span style="font-weight:700;white-space:nowrap">${e(itemValueText(it, true) || formatQuoteMoney(it.amount, it.isExtra))}</span></div>`).join("")}</div>`).join("");
+      const ret = payload.hasReturn ? `<div style="border-top:1px solid #EEE;margin:6px 0 8px;padding-top:8px"><div style="font-size:12.5px;font-weight:800;color:${P};margin-bottom:6px;white-space:nowrap">第二趟｜${e(dt(payload.returnDate, payload.returnTime))}　${e(payload.returnServiceType)}服務</div>${routeHtml(payload.returnServiceType, payload.returnAirport || payload.airport, payload.returnAddress || payload.returnZone, [])}</div>` : "";
+      return `<div id="quoteCardInner" style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(85,63,98,.12);font-family:-apple-system,'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif">
+        <div style="background:${P};color:#fff;padding:13px 16px">
+          <div style="font-size:16px;font-weight:800;white-space:nowrap">安興專車接送｜參考報價</div>
+          <div style="font-size:12px;color:#E9E2EE;white-space:nowrap;margin-top:2px">${e(dt(payload.rideDate, payload.rideTime))}　${e(payload.serviceType)}服務</div>
+        </div>
+        <div style="padding:13px 16px">
+          ${payload.hasReturn ? `<div style="font-size:12.5px;font-weight:800;color:${P};margin-bottom:6px;white-space:nowrap">第一趟</div>` : ""}
+          ${routeHtml(payload.serviceType, payload.airport, payload.mainAddress || payload.mainZone, extras)}
+          ${ret}
+          ${kv("車型", carName(payload.carType))}
+          ${kv("人數", paxShort_(payload.paxText))}
+          ${kv("行李", lugShort_(payload.luggageText))}
+          ${payload.seatCount ? kv("座椅", payload.seatCount + " 張") : ""}
+          ${payload.signboard ? kv("舉牌", "需要") : ""}
+          <div style="border-top:1px solid #EEE;margin:10px 0 8px"></div>
+          ${fees}
+          <div style="display:flex;justify-content:space-between;align-items:baseline;background:#FDF0F4;border-radius:10px;padding:9px 12px;margin-top:8px;white-space:nowrap"><span style="font-size:14px;color:#2B2530">預估總額</span><b style="font-size:24px;color:${BD}">NT$${Number(result.total || 0).toLocaleString("en-US")}</b></div>
+          <div style="font-size:12px;color:#5F5868;margin-top:6px">此為參考報價，實際費用依完整地址、行李及車型確認</div>
+          <div style="font-size:12px;color:#5F5868;line-height:1.75;margin-top:10px"><b style="color:${P}">費用已包含：</b><br>・合法租賃車輛（非白牌車）<br>・職業駕照專業駕駛<br>・乘客責任險 $500萬／人<div style="margin-top:6px">折扣碼或其他優惠請直接查詢系統或客服</div></div>
+        </div>
+        <div style="background:#F0EDF2;padding:9px 16px;font-size:12px;color:${P};display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span style="white-space:nowrap">官方 LINE 預約：page.line.me/ansing</span><span style="white-space:nowrap">首次系統預約享折扣碼</span></div>
+      </div>`;
     }
     function escapeQuoteHtml(value) {
       return String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -882,7 +955,8 @@
       btn.textContent = "產生中...";
       try {
         const root = $("imageRenderRoot");
-        root.innerHTML = buildQuoteImageHtml(lastQuote.payload, lastQuote.result);
+        // v1.0.28：機場接送用畫面上那張報價卡(跟截圖一模一樣)；包車／單程維持原本的報價單
+        root.innerHTML = lastQuote.payload.manual ? buildQuoteImageHtml(lastQuote.payload, lastQuote.result) : `<div style="width:400px;background:#F5F5F7;padding:12px">${buildQuoteCardHtml_(lastQuote.payload, lastQuote.result)}</div>`;
         await new Promise(r => setTimeout(r, 50));
         const canvas = await html2canvas(root.firstElementChild, { scale: 2, backgroundColor: "#ffffff" });
         const dataUrl = canvas.toDataURL("image/png");
@@ -981,6 +1055,9 @@
       $("removeCar2Btn").addEventListener("click", () => { car2Enabled = false; $("car2Block").classList.add("hidden"); $("addCar2Btn").classList.remove("hidden"); });
       $("carType").addEventListener("change", updateCarTitles);
       $("serviceType").addEventListener("change", applyServiceMode);
+      $("serviceType").addEventListener("change", updateRouteHint_);
+      $("airport").addEventListener("change", updateRouteHint_);
+      setTimeout(updateRouteHint_, 300);
       setupTimeSelect("ride", "rideTime", "09:00");
       setupTimeSelect("return", "returnTime", "18:00");
       fillNumberSelect("adult", 7, 1);
