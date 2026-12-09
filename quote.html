@@ -265,7 +265,7 @@
     </div>
   </div>
   <script>
-    const APP_VERSION = "quote-v1.0.31"; // v1.0.31：同時報價來回時，第二趟地址照第一趟倒過來(送機 地址1→地址2→機場；接機 機場→地址2→地址1)；單趟照填的順序。舊 v1.0.30：報價卡日期時間放大(標題下日期區)；地址照客服填的順序(接機：機場→地址1→地址2)；地址不顯示郵遞區號／台灣／「1.」。舊 v1.0.29：加點距離下面寫出 Google 實際對到的兩個地址，沒對到門牌(地址打錯)時紅字提醒。舊 v1.0.28：地址1、地址2…集中在「接送地址」一區(附行車順序提示)；取得報價後畫面直接出「報價卡」可截圖給客人，「報價單圖片」也用同一張。舊 v1.0.27：「去程／回程」改成「送機／接機」(另一趟)，費用分組跟著後端新的前綴；需gas v2.2.495； v1.0.26  v1.0.26：新配色(紫色＋莓果色)，原本粉紅改莓果、淡紫底改灰白； v1.0.25：「加點站」改叫「其他地址（地址2起）」，報價文字／圖片的「加點：」改「其他地址：」(費用名稱「加點費」不變)； v1.0.24：報價圖片標題底色由#574266統一改成品牌主紫#553F62； v1.0.23：急單加價等「有金額又有備註」的項目，報價文字／畫面／圖片都同時顯示金額(+NT$500)與備註，明細加起來等於預估總額。 v1.0.22：加點費自動試算的起點改帶「縣市＋鄉鎮區＋地址」(跟客人預約系統一致，以前只用地址文字導致算出不同距離與加點費)，改地區也會重算。 v1.0.21：車型顯示名稱跟客人訂車頁一致(New Alphard 40系、進口商務車不再帶括號)。 // 新增「單程」(多接送點)與「包車」(可填行程、緩衝/超時、跨夜住宿補貼)報價：金額由客服手動填，可同時報2種車型，座椅/增高墊每張$200；文字版與圖片版同步支援
+    const APP_VERSION = "quote-v1.0.32"; // v1.0.32：按「取得報價」就記到「快速報價紀錄」(原本要按複製才記；改截圖後都沒記到)，10分鐘內同一筆改車型人數是更新同一列；需gas v2.2.565。舊 v1.0.31：同時報價來回時，第二趟地址照第一趟倒過來(送機 地址1→地址2→機場；接機 機場→地址2→地址1)；單趟照填的順序。舊 v1.0.30：報價卡日期時間放大(標題下日期區)；地址照客服填的順序(接機：機場→地址1→地址2)；地址不顯示郵遞區號／台灣／「1.」。舊 v1.0.29：加點距離下面寫出 Google 實際對到的兩個地址，沒對到門牌(地址打錯)時紅字提醒。舊 v1.0.28：地址1、地址2…集中在「接送地址」一區(附行車順序提示)；取得報價後畫面直接出「報價卡」可截圖給客人，「報價單圖片」也用同一張。舊 v1.0.27：「去程／回程」改成「送機／接機」(另一趟)，費用分組跟著後端新的前綴；需gas v2.2.495； v1.0.26  v1.0.26：新配色(紫色＋莓果色)，原本粉紅改莓果、淡紫底改灰白； v1.0.25：「加點站」改叫「其他地址（地址2起）」，報價文字／圖片的「加點：」改「其他地址：」(費用名稱「加點費」不變)； v1.0.24：報價圖片標題底色由#574266統一改成品牌主紫#553F62； v1.0.23：急單加價等「有金額又有備註」的項目，報價文字／畫面／圖片都同時顯示金額(+NT$500)與備註，明細加起來等於預估總額。 v1.0.22：加點費自動試算的起點改帶「縣市＋鄉鎮區＋地址」(跟客人預約系統一致，以前只用地址文字導致算出不同距離與加點費)，改地區也會重算。 v1.0.21：車型顯示名稱跟客人訂車頁一致(New Alphard 40系、進口商務車不再帶括號)。 // 新增「單程」(多接送點)與「包車」(可填行程、緩衝/超時、跨夜住宿補貼)報價：金額由客服手動填，可同時報2種車型，座椅/增高墊每張$200；文字版與圖片版同步支援
     const GAS_URL = "https://script.google.com/macros/s/AKfycbz6wgk6T8ypEI1pW5ih7M3Bom54Tu7unv-sc_ldFtPSBWw4yAbahs70GErKGpsRqcG3/exec";
     const BOOKING_URL = location.href.includes("quote.html") ? location.href.replace("quote.html", "index.html") : "index.html";
     let priceRows = [];
@@ -1042,12 +1042,31 @@
         }).then(r => safeJsonParse(r));
         if (!res.success) throw new Error(res.error || "無法取得報價");
         renderQuote(payload, res);
+        saveQuoteLog_("取得報價");
       } catch (err) {
         Swal.fire("報價失敗", err.message || "請稍後再試。", "error");
       } finally {
         $("btnQuote").disabled = false;
         $("btnQuote").textContent = "取得報價";
       }
+    }
+    // v1.0.32：改成截圖給客人後，不按「複製報價」就不會記到「快速報價紀錄」。現在「取得報價」成功就記一筆；
+    // 同一位客人10分鐘內改車型、人數再按一次，是更新同一列(不會一直新增)；換日期／地址／行程才算新的一筆。
+    let quoteSaveSession_ = null;
+    function saveQuoteLog_(how) {
+      if (!lastQuote) return;
+      const p = lastQuote.payload;
+      const key = [p.serviceType, p.rideDate, p.mainZone, p.mainAddress, p.hasReturn ? p.returnDate : ""].join("|");
+      const now = Date.now();
+      if (!quoteSaveSession_ || quoteSaveSession_.key !== key || now - quoteSaveSession_.ts > 10 * 60000) quoteSaveSession_ = { id: "q" + now + Math.random().toString(36).slice(2, 6), key, ts: now };
+      quoteSaveSession_.ts = now;
+      fetch(GAS_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "saveQuickQuote",
+          data: { ...p, result: lastQuote.result, quoteText: $("quoteText").value, appVersion: APP_VERSION, quoteId: quoteSaveSession_.id, savedBy: how }
+        })
+      }).catch(() => {});
     }
     async function copyQuote() {
       if (!lastQuote) return;
@@ -1058,13 +1077,7 @@
         $("quoteText").select();
         document.execCommand("copy");
       }
-      fetch(GAS_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "saveQuickQuote",
-          data: { ...lastQuote.payload, result: lastQuote.result, quoteText: text, appVersion: APP_VERSION }
-        })
-      }).catch(() => {});
+      saveQuoteLog_("複製");
       Swal.fire({ title: "已複製", text: "可以直接貼到 LINE、IG、Messenger 或簡訊給客人。", icon: "success", timer: 1400, showConfirmButton: false });
     }
     // 時間改成「時 : 分」兩個下拉選單(24小時制，分每5分鐘一格)，實際值寫進隱藏的 rideTime / returnTime，其他程式照舊讀這兩個欄位
