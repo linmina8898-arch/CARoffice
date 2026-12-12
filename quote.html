@@ -265,7 +265,7 @@
     </div>
   </div>
   <script>
-    const APP_VERSION = "quote-v1.0.33"; // v1.0.33：地址不顯示「○○里／村」、郵遞區號、台灣。舊 v1.0.32：按「取得報價」就記到「快速報價紀錄」(原本要按複製才記；改截圖後都沒記到)，10分鐘內同一筆改車型人數是更新同一列；需gas v2.2.565。舊 v1.0.31：同時報價來回時，第二趟地址照第一趟倒過來(送機 地址1→地址2→機場；接機 機場→地址2→地址1)；單趟照填的順序。舊 v1.0.30：報價卡日期時間放大(標題下日期區)；地址照客服填的順序(接機：機場→地址1→地址2)；地址不顯示郵遞區號／台灣／「1.」。舊 v1.0.29：加點距離下面寫出 Google 實際對到的兩個地址，沒對到門牌(地址打錯)時紅字提醒。舊 v1.0.28：地址1、地址2…集中在「接送地址」一區(附行車順序提示)；取得報價後畫面直接出「報價卡」可截圖給客人，「報價單圖片」也用同一張。舊 v1.0.27：「去程／回程」改成「送機／接機」(另一趟)，費用分組跟著後端新的前綴；需gas v2.2.495； v1.0.26  v1.0.26：新配色(紫色＋莓果色)，原本粉紅改莓果、淡紫底改灰白； v1.0.25：「加點站」改叫「其他地址（地址2起）」，報價文字／圖片的「加點：」改「其他地址：」(費用名稱「加點費」不變)； v1.0.24：報價圖片標題底色由#574266統一改成品牌主紫#553F62； v1.0.23：急單加價等「有金額又有備註」的項目，報價文字／畫面／圖片都同時顯示金額(+NT$500)與備註，明細加起來等於預估總額。 v1.0.22：加點費自動試算的起點改帶「縣市＋鄉鎮區＋地址」(跟客人預約系統一致，以前只用地址文字導致算出不同距離與加點費)，改地區也會重算。 v1.0.21：車型顯示名稱跟客人訂車頁一致(New Alphard 40系、進口商務車不再帶括號)。 // 新增「單程」(多接送點)與「包車」(可填行程、緩衝/超時、跨夜住宿補貼)報價：金額由客服手動填，可同時報2種車型，座椅/增高墊每張$200；文字版與圖片版同步支援
+    const APP_VERSION = "quote-v1.0.34"; // v1.0.34：單程、包車的報價卡和報價單圖片改成跟機場接送同一張(日期區、地址1→地址2、預估總額)。舊 v1.0.33：v1.0.33：地址不顯示「○○里／村」、郵遞區號、台灣。舊 v1.0.32：按「取得報價」就記到「快速報價紀錄」(原本要按複製才記；改截圖後都沒記到)，10分鐘內同一筆改車型人數是更新同一列；需gas v2.2.565。舊 v1.0.31：同時報價來回時，第二趟地址照第一趟倒過來(送機 地址1→地址2→機場；接機 機場→地址2→地址1)；單趟照填的順序。舊 v1.0.30：報價卡日期時間放大(標題下日期區)；地址照客服填的順序(接機：機場→地址1→地址2)；地址不顯示郵遞區號／台灣／「1.」。舊 v1.0.29：加點距離下面寫出 Google 實際對到的兩個地址，沒對到門牌(地址打錯)時紅字提醒。舊 v1.0.28：地址1、地址2…集中在「接送地址」一區(附行車順序提示)；取得報價後畫面直接出「報價卡」可截圖給客人，「報價單圖片」也用同一張。舊 v1.0.27：「去程／回程」改成「送機／接機」(另一趟)，費用分組跟著後端新的前綴；需gas v2.2.495； v1.0.26  v1.0.26：新配色(紫色＋莓果色)，原本粉紅改莓果、淡紫底改灰白； v1.0.25：「加點站」改叫「其他地址（地址2起）」，報價文字／圖片的「加點：」改「其他地址：」(費用名稱「加點費」不變)； v1.0.24：報價圖片標題底色由#574266統一改成品牌主紫#553F62； v1.0.23：急單加價等「有金額又有備註」的項目，報價文字／畫面／圖片都同時顯示金額(+NT$500)與備註，明細加起來等於預估總額。 v1.0.22：加點費自動試算的起點改帶「縣市＋鄉鎮區＋地址」(跟客人預約系統一致，以前只用地址文字導致算出不同距離與加點費)，改地區也會重算。 v1.0.21：車型顯示名稱跟客人訂車頁一致(New Alphard 40系、進口商務車不再帶括號)。 // 新增「單程」(多接送點)與「包車」(可填行程、緩衝/超時、跨夜住宿補貼)報價：金額由客服手動填，可同時報2種車型，座椅/增高墊每張$200；文字版與圖片版同步支援
     const GAS_URL = "https://script.google.com/macros/s/AKfycbz6wgk6T8ypEI1pW5ih7M3Bom54Tu7unv-sc_ldFtPSBWw4yAbahs70GErKGpsRqcG3/exec";
     const BOOKING_URL = location.href.includes("quote.html") ? location.href.replace("quote.html", "index.html") : "index.html";
     let priceRows = [];
@@ -830,7 +830,7 @@
     }
     // v1.0.30：報價卡地址不顯示郵遞區號、「台灣」、客服打的「1.」編號
     function cardAddr_(a) {
-      return String(a || "").trim().replace(/([縣市區鄉鎮])[^\s\d縣市區鄉鎮路街道段巷弄號里村()（）]{1,4}?[里村](?:\s*\d+\s*鄰)?(?![縣市區鄉鎮路街道段巷弄號里村])(?=[^\s\d]{0,6}?(?:路|街|大道))/g, "$1").replace(/^\s*(?:\d{1,2}\s*[.、．)）]\s*)/, "").replace(/^\s*\d{3,6}\s*/, "").replace(/^(台灣|臺灣)\s*/, "").replace(/^\s*\d{3,6}\s*/, "").replace(/^[\u4e00-\u9fa5]{2}縣(?=[\u4e00-\u9fa5]{1,3}[市鎮鄉])/, "").trim();
+      return String(a || "").trim().replace(/([縣市區鄉鎮])[^\s\d縣市區鄉鎮路街道段巷弄號里村()（）]{1,4}?[里村](?:\s*\d+\s*鄰)?(?![縣區鄉鎮路街道段巷弄號里村])(?=[^\s\d]{0,6}?(?:路|街|大道))/g, "$1").replace(/^\s*(?:\d{1,2}\s*[.、．)）]\s*)/, "").replace(/^\s*\d{3,6}\s*/, "").replace(/^(台灣|臺灣)\s*/, "").replace(/^\s*\d{3,6}\s*/, "").replace(/^[\u4e00-\u9fa5]{2}縣(?=[\u4e00-\u9fa5]{1,3}[市鎮鄉])/, "").trim();
     }
     function quoteCardStops_(type, airport, main, extras) {
       const addrs = [main].concat(extras).map(cardAddr_).map((a, i) => ({ k: "地址" + (i + 1), v: a, cls: i ? "b" : "" }));
@@ -862,16 +862,22 @@
       const dt = (d, t) => [formatQuoteDate(d), t].filter(Boolean).join(" ");
       const kv = (k, v) => `<div style="display:flex;gap:10px;padding:2px 0;font-size:13.5px;white-space:nowrap"><span style="color:#8E8E93;width:36px;flex:none">${k}</span><span style="color:#2B2530;white-space:normal">${e(v)}</span></div>`;
       const fees = groupQuoteItems(result.items).map((g, gi, all) => `<div style="${gi < all.length - 1 ? "padding-bottom:6px;margin-bottom:6px;border-bottom:1px dashed #EEE;" : ""}">${g.map(it => `<div style="display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-size:13.5px"><span style="color:#2B2530">${e(it.label)}</span><span style="font-weight:700;white-space:nowrap">${e(itemValueText(it, true) || formatQuoteMoney(it.amount, it.isExtra))}</span></div>`).join("")}</div>`).join("");
+      // v1.0.33：單程／包車也用同一張報價卡(跟機場接送一樣)
+      const m_ = payload.manual || null;
+      const manualRoute_ = !m_ ? "" : (m_.mode === "單程"
+        ? routeHtml("", "", "", [], m_.stops.filter(x => String(x || "").trim()).map((v, i, a) => ({ k: "地址" + (i + 1), v: cardAddr_(v), cls: i === a.length - 1 && i ? "b" : "" })))
+        : routeHtml("", "", "", [], [{ k: "上車", v: cardAddr_(m_.pickup), cls: "" }]) + (m_.itinerary.length ? `<div style="background:#F5F5F7;border-radius:10px;padding:8px 10px;margin:0 0 10px;font-size:13px;color:#2B2530;line-height:1.7">${m_.itinerary.map(l => `<div>${e(l)}</div>`).join("")}</div>` : ""));
       const ret = payload.hasReturn ? `<div style="border-top:1px solid #EEE;margin:6px -16px 8px;padding-top:2px">${dateBox_(payload.returnDate, payload.returnTime, payload.returnServiceType, "第二趟")}<div style="padding:12px 16px 0">${routeHtml(payload.returnServiceType, payload.returnAirport || payload.airport, payload.returnAddress || payload.returnZone, [], returnDiffers_() ? null : quoteCardStops_(payload.serviceType, payload.airport, payload.mainAddress || payload.mainZone, extras).slice().reverse())}</div></div>` : "";
       return `<div id="quoteCardInner" style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(85,63,98,.12);font-family:-apple-system,'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif">
         <div style="background:${P};color:#fff;padding:13px 16px">
           <div style="font-size:16px;font-weight:800;white-space:nowrap">安興專車接送｜參考報價</div>
         </div>
-        ${dateBox_(payload.rideDate, payload.rideTime, payload.serviceType, payload.hasReturn ? "第一趟" : "")}
+        ${dateBox_(payload.rideDate, payload.rideTime, m_ ? m_.mode : payload.serviceType, payload.hasReturn ? "第一趟" : "")}
         <div style="padding:13px 16px">
-          ${routeHtml(payload.serviceType, payload.airport, payload.mainAddress || payload.mainZone, extras)}
+          ${m_ ? manualRoute_ : routeHtml(payload.serviceType, payload.airport, payload.mainAddress || payload.mainZone, extras)}
           ${ret}
-          ${kv("車型", carName(payload.carType))}
+          ${m_ && m_.mode === "包車" ? kv("用車", m_.hours + " 小時（" + (payload.rideTime || "") + " 起）") : ""}
+          ${kv("車型", m_ ? m_.cars.map(c => carName(c.carType)).join("、") : carName(payload.carType))}
           ${kv("人數", paxShort_(payload.paxText))}
           ${kv("行李", lugShort_(payload.luggageText))}
           ${payload.seatCount ? kv("座椅", payload.seatCount + " 張") : ""}
@@ -990,8 +996,8 @@
       btn.textContent = "產生中...";
       try {
         const root = $("imageRenderRoot");
-        // v1.0.28：機場接送用畫面上那張報價卡(跟截圖一模一樣)；包車／單程維持原本的報價單
-        root.innerHTML = lastQuote.payload.manual ? buildQuoteImageHtml(lastQuote.payload, lastQuote.result) : `<div style="width:400px;background:#F5F5F7;padding:12px">${buildQuoteCardHtml_(lastQuote.payload, lastQuote.result)}</div>`;
+        // v1.0.33：機場接送、單程、包車都用畫面上那張報價卡(跟截圖一模一樣)
+        root.innerHTML = `<div style="width:400px;background:#F5F5F7;padding:12px">${buildQuoteCardHtml_(lastQuote.payload, lastQuote.result)}</div>`;
         await new Promise(r => setTimeout(r, 50));
         const canvas = await html2canvas(root.firstElementChild, { scale: 2, backgroundColor: "#ffffff" });
         const dataUrl = canvas.toDataURL("image/png");
