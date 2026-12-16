@@ -22,7 +22,11 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
     <style>
         :root { --primary:#553f62; --accent:#C2416B; --bg:#f3f4f6; }
         body { font-family:sans-serif; background:var(--bg); color:#1f2937; font-size:14px; }
-        .field { display:grid; grid-template-columns:72px minmax(0,1fr); gap:8px; padding:9px 0; border-bottom:1px solid #e5e7eb; align-items:start; }
+        .field { display:grid; grid-template-columns:64px minmax(0,1fr); gap:6px; padding:5px 0; font-size:13px; line-height:1.35; border-bottom:1px solid rgba(229,231,235,.8); align-items:start; } /* v1.0.73 跟固定司機一樣 */
+        .fields-box > .field:last-child { border-bottom:0; }
+        .field.field-pay { padding:12px 0; }
+        .field-pay .field-label { font-weight:700; font-size:14px; }
+        .field-pay .field-value { font-weight:700; color:#553f62; }
         .field-label { color:#6b7280; font-size:12px; }
         .field-value { text-align:right; font-weight:500; overflow-wrap:anywhere; }
         .map-link { color:#1f2937; text-decoration:none; display:inline-flex; align-items:center; justify-content:flex-end; gap:6px; }
@@ -30,6 +34,10 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
         .map-chip svg { width:13px; height:13px; display:block; }
         .tel-link { color: #A8345A; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; vertical-align: middle; margin-left: 4px; }
         .tel-none { color: #9ca3af; font-size: 12px; }
+        .nocall-chip { display: inline-flex; align-items: center; justify-content: center; height: 24px; padding: 0 8px; border-radius: 999px; background: #F0EDF2; color: #8E8E93; font-size: 11px; font-weight: 700; white-space: nowrap; line-height: 1; vertical-align: middle; }
+        .nocall-banner { background: #FDF0F4; border: 1px solid #F3C6D5; border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; }
+        .nocall-t { color: #A8345A; font-weight: 800; font-size: 14px; line-height: 1.4; }
+        .nocall-n { color: #5F5868; font-size: 13px; margin-top: 2px; line-height: 1.45; }
         .tel-chip { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: #F0EDF2; border: 0; color: #553F62; line-height: 1; text-decoration: none; } /* 電話按鈕：淡紫方塊＋話筒 */
         .stop-contacts { margin-top: 4px; text-align: right; }
         .stop-block + .stop-block { margin-top: 8px; }
@@ -106,7 +114,7 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
         </div>
     </div>
     <script>
-        const APP_VERSION = "v1.0.70"; // v1.0.70：地址一律 地址1→地址2，接機不再倒過來；需gas v2.2.580。舊 v1.0.69： v1.0.69：月結簽單從抵達開始可以先簽名；沒簽名不能客下；回報沒送出改白話提示＋再試一次，第3次可改用 LINE 回報；需gas v2.2.573。舊 v1.0.68： v1.0.68：「致電客戶」國外電話保留+國碼。舊 v1.0.67： v1.0.67：包車照客服這趟的勾選顯示用車時數／緩衝規則。舊 v1.0.66：包車不再顯示「緩衝N分鐘，超過以1小時計」，沒填時數就不顯示用車時數。舊 v1.0.65：同行程車輛獨立一列、每台兩行；電話按鈕改成淡紫方塊＋話筒。舊 v1.0.64：接機有多個地址時倒過來排(機場→地址2→地址1)； v1.0.63：冷啟動提示＋讀取自動重試； v1.0.62：行李件數「無」顯示莓果色粗體「無，留意抵達時間，勿遲到！」(跟司機端v1.18.18一樣)； v1.0.61： v1.0.61：打不開時每一種狀況都寫系統日誌(LINE驗證失敗、登入一直跳回來、網址沒token、連結失效原因、連線失敗，含手機型號、是不是在LINE裡開)；登入跳轉超過2次不再無限跳，改顯示說明；token也從liff.state讀(之後連結改成liff.line.me格式也能用)； v1.0.60： v1.0.60：新配色(紫色＋莓果色)； v1.0.59：只有一個地址時拿掉空的「加點地址」列(有好幾個地址本來就是地址1、地址2…)； v1.0.58：包車：顯示用車時數(起訖＋緩衝規則)與行程，不顯示金額，付款下面加「超時」提醒(需gas v2.2.448)； v1.0.57：行李細項顯示支援「長型物件／其他」； // v1.0.56：單程卡片拿掉「接送機場／航班編號」，改顯示上車地址／加點／下車地址(跟司機頁一致)； // v1.0.55：行李順序改「大型→中型→登機」； // v1.0.54：人數／行李還原成分開兩列(撤回v1.0.53合併一行)； // v1.0.52：行李附註改「┖含推車1」(跟客人卡片、行事曆一致)；  v1.0.51：月結單付款文字帶公司簡稱，例：月結簽單(昕鴻)(需gas v2.2.399)； v1.0.50：月結客戶「免簽名」(企業客戶工作表「司機要簽單」填否)：結案不跳簽名板、顯示「月結，免簽名」(需gas v2.2.398)； v1.0.49：行李件數分2行(登機/中型/大型 + 含推車/胖胖箱)，乘車人數改「大人 2 + 兒童 1」(需gas v2.2.390)；  v1.0.48：臨時司機明細新增「司機備註」列(試算表AI欄)； v1.0.47：有加點時地址改「地址1/地址2…」編號；轉帳/月結＋現場收現時付款方式寫清楚「轉帳＋現場收現 $X（只收這筆現金，其餘客人已轉帳）」； v1.0.46：電話辨識支援國際電話(+國碼開頭)，一樣只顯示圖示； v1.0.45：依使用者要求，任務明細不再顯示任何電話號碼，電話只留「☎ 電話圖示」點了直接撥號(跟司機端 v1.17.0 同一套)； v1.0.44：備註/司機提醒/地址裡的電話自動變撥號連結，站點聯絡人拆成獨立一行(跟司機端 v1.16.0 同一套)。v1.0.43：客人電話帶分機時，致電按鈕先撥主號碼、停4秒再撥分機；依使用者要求(先確認過示意圖)：畫面最後面新增「本趟車輛」一行(車號︱車型︱車色)，放在付款方式(含實拿車資)後面、中間空一格(空格高度跟其他每一行一樣)；沒填車色就只顯示車號︱車型，三項都沒有時整行(含空格)不顯示；車色已包含在車型文字裡時不重複顯示。配合gas.html v2.2.344。 依使用者要求：有現場收現且有給司機車資時，「付款方式」下面多一行「實拿車資 $X」，避免臨時司機看到「現場收現 $1,800」誤以為車資是1,800(收現備註按鈕保留)。 v1.0.40： 依使用者要求，畫面抬頭改成公司全名：分頁標題「AS派車 - 臨時派遣任務」→「瑞陞汽車租賃有限公司 派車單 - 臨時派遣任務(AS)」，頁面上方標頭「AS派車」→「瑞陞汽車租賃有限公司 派車」。v1.0.39：修正LIFF withLoginOnExternalBrowser登入流程導回頁面時，網址上的?token=有時候會遺失、導致顯示「無法開啟任務」的問題：進頁面時把token先存到sessionStorage，網址讀不到token時改用暫存的這份
+        const APP_VERSION = "v1.0.73"; // v1.0.73：版面跟固定司機一樣(日期帶星期、粗體、每行間距與字大小、付款方式粗體只一條線)。舊 v1.0.72： v1.0.72：聯絡人前面不加「聯絡」小標籤(只留名字＋撥號圖示)。舊 v1.0.71： v1.0.71：客人要求「抵達不要打電話」的電話改顯示🔕勿電＋最上面提醒；需gas v2.2.594。舊 v1.0.70： v1.0.70：地址一律 地址1→地址2，接機不再倒過來；需gas v2.2.580。舊 v1.0.69： v1.0.69：月結簽單從抵達開始可以先簽名；沒簽名不能客下；回報沒送出改白話提示＋再試一次，第3次可改用 LINE 回報；需gas v2.2.573。舊 v1.0.68： v1.0.68：「致電客戶」國外電話保留+國碼。舊 v1.0.67： v1.0.67：包車照客服這趟的勾選顯示用車時數／緩衝規則。舊 v1.0.66：包車不再顯示「緩衝N分鐘，超過以1小時計」，沒填時數就不顯示用車時數。舊 v1.0.65：同行程車輛獨立一列、每台兩行；電話按鈕改成淡紫方塊＋話筒。舊 v1.0.64：接機有多個地址時倒過來排(機場→地址2→地址1)； v1.0.63：冷啟動提示＋讀取自動重試； v1.0.62：行李件數「無」顯示莓果色粗體「無，留意抵達時間，勿遲到！」(跟司機端v1.18.18一樣)； v1.0.61： v1.0.61：打不開時每一種狀況都寫系統日誌(LINE驗證失敗、登入一直跳回來、網址沒token、連結失效原因、連線失敗，含手機型號、是不是在LINE裡開)；登入跳轉超過2次不再無限跳，改顯示說明；token也從liff.state讀(之後連結改成liff.line.me格式也能用)； v1.0.60： v1.0.60：新配色(紫色＋莓果色)； v1.0.59：只有一個地址時拿掉空的「加點地址」列(有好幾個地址本來就是地址1、地址2…)； v1.0.58：包車：顯示用車時數(起訖＋緩衝規則)與行程，不顯示金額，付款下面加「超時」提醒(需gas v2.2.448)； v1.0.57：行李細項顯示支援「長型物件／其他」； // v1.0.56：單程卡片拿掉「接送機場／航班編號」，改顯示上車地址／加點／下車地址(跟司機頁一致)； // v1.0.55：行李順序改「大型→中型→登機」； // v1.0.54：人數／行李還原成分開兩列(撤回v1.0.53合併一行)； // v1.0.52：行李附註改「┖含推車1」(跟客人卡片、行事曆一致)；  v1.0.51：月結單付款文字帶公司簡稱，例：月結簽單(昕鴻)(需gas v2.2.399)； v1.0.50：月結客戶「免簽名」(企業客戶工作表「司機要簽單」填否)：結案不跳簽名板、顯示「月結，免簽名」(需gas v2.2.398)； v1.0.49：行李件數分2行(登機/中型/大型 + 含推車/胖胖箱)，乘車人數改「大人 2 + 兒童 1」(需gas v2.2.390)；  v1.0.48：臨時司機明細新增「司機備註」列(試算表AI欄)； v1.0.47：有加點時地址改「地址1/地址2…」編號；轉帳/月結＋現場收現時付款方式寫清楚「轉帳＋現場收現 $X（只收這筆現金，其餘客人已轉帳）」； v1.0.46：電話辨識支援國際電話(+國碼開頭)，一樣只顯示圖示； v1.0.45：依使用者要求，任務明細不再顯示任何電話號碼，電話只留「☎ 電話圖示」點了直接撥號(跟司機端 v1.17.0 同一套)； v1.0.44：備註/司機提醒/地址裡的電話自動變撥號連結，站點聯絡人拆成獨立一行(跟司機端 v1.16.0 同一套)。v1.0.43：客人電話帶分機時，致電按鈕先撥主號碼、停4秒再撥分機；依使用者要求(先確認過示意圖)：畫面最後面新增「本趟車輛」一行(車號︱車型︱車色)，放在付款方式(含實拿車資)後面、中間空一格(空格高度跟其他每一行一樣)；沒填車色就只顯示車號︱車型，三項都沒有時整行(含空格)不顯示；車色已包含在車型文字裡時不重複顯示。配合gas.html v2.2.344。 依使用者要求：有現場收現且有給司機車資時，「付款方式」下面多一行「實拿車資 $X」，避免臨時司機看到「現場收現 $1,800」誤以為車資是1,800(收現備註按鈕保留)。 v1.0.40： 依使用者要求，畫面抬頭改成公司全名：分頁標題「AS派車 - 臨時派遣任務」→「瑞陞汽車租賃有限公司 派車單 - 臨時派遣任務(AS)」，頁面上方標頭「AS派車」→「瑞陞汽車租賃有限公司 派車」。v1.0.39：修正LIFF withLoginOnExternalBrowser登入流程導回頁面時，網址上的?token=有時候會遺失、導致顯示「無法開啟任務」的問題：進頁面時把token先存到sessionStorage，網址讀不到token時改用暫存的這份
         const GAS_URL = "https://script.google.com/macros/s/AKfycbz6wgk6T8ypEI1pW5ih7M3Bom54Tu7unv-sc_ldFtPSBWw4yAbahs70GErKGpsRqcG3/exec";
         const LIFF_ID = "2009971109-EdjC9QlC";
         let lineUserId = "";
@@ -294,6 +302,7 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
             document.getElementById("closed").classList.remove("hidden");
         }
         function renderTask(expiresAt) {
+            NOCALL_ = new Map((Array.isArray(task.noCall) ? task.noCall : []).map(x => [String(x.digits || ""), x])); // v1.0.71 抵達不要打電話
             const billing = clean(task.companyName) || String(task.paymentMethod).includes("月結") || String(task.paymentMethod).includes("簽單");
             const cash = parseCashAmount(task.cashCollected);
             const needSign = billing && task.companyNeedSign !== false; // v1.0.50：企業客戶「司機要簽單」填否 → 免簽名
@@ -353,16 +362,17 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
                 ? `<div class="field"><span class="field-label">&#12288;</span><span class="field-value">&#12288;</span></div><div class="field" style="border-bottom:0"><span class="field-label">本趟車輛</span><span class="field-value">${esc(tripVehicleText)}</span></div>`
                 : "";
             document.getElementById("taskView").innerHTML = `
-                <div class="bg-white border rounded-xl p-4 shadow-sm">
+                <div class="bg-white border rounded-xl p-3 shadow-sm">
                     <div class="flex items-center justify-between gap-3 mb-2">
                         <div class="text-[11px] text-gray-400 min-w-0 truncate">${esc(displayDriverOrderId(task.orderId))}｜臨時派遣</div>
                         <button onclick="openRentalForm()" class="shrink-0 text-[11px] border border-[#553f62] text-[#553f62] px-2 py-1 rounded-md bg-white">出租單</button>
                     </div>
-                    <div class="flex items-baseline justify-between mb-4">
-                        <div class="text-xl text-[#553f62]">${esc(task.date.substring(5).replace("-", "/"))}　${esc(task.time)}</div>
-                        <div class="text-xl ${task.type === "接機" ? "text-[#C2416B]" : "text-[#553f62]"}">${esc(task.type)}</div>
+                    <div class="flex items-baseline justify-between gap-3 mb-2">
+                        <div class="flex items-baseline min-w-0"><span class="text-xl font-black text-[#553f62]" style="margin-right:-4px">${esc(dateWithWeekday_(task.date))}</span><span class="text-xl font-black text-[#553f62]">${esc(task.time)}</span></div>
+                        <span class="text-xl font-black text-[#553f62] shrink-0">${esc(task.type)}</span>
                     </div>
-                    <div class="bg-gray-50 border rounded-lg px-3">${fields.map(f => `<div class="field"><span class="field-label">${esc(f[0])}</span><span class="field-value">${fieldValueHtml(f[0], f[1])}</span></div>`).join("")}${fareRowHtml}${vehicleRowHtml}</div>
+                    ${noCallBannerHtml_()}
+                    <div class="fields-box bg-gray-50 border rounded-lg px-3 py-1.5">${fields.map(f => `<div class="field${f[0] === "付款方式" ? " field-pay" : ""}"><span class="field-label">${esc(f[0])}</span><span class="field-value">${fieldValueHtml(f[0], f[1])}</span></div>`).join("")}${fareRowHtml}${vehicleRowHtml}</div>
                     <div class="text-xs text-gray-400 mt-3">連結有效至 ${esc(expiresAt)}，請勿轉傳他人。</div>
                 </div>
                 <div class="mt-4 space-y-3">
@@ -376,6 +386,13 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
             document.getElementById("loading").classList.add("hidden");
             document.getElementById("closed").classList.add("hidden");
             document.getElementById("taskView").classList.remove("hidden");
+        }
+        // v1.0.73 日期帶星期，跟固定司機一樣「12/17（四）」
+        function dateWithWeekday_(dateText) {
+            const m = String(dateText || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (!m) return String(dateText || "").substring(5).replace("-", "/");
+            const wd = "日一二三四五六"[new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))).getUTCDay()];
+            return `${m[2]}/${m[3]}（${wd}）`;
         }
         function fieldValueHtml(label, value) {
             if (label.includes("地址")) return stopHtml(value);
@@ -405,6 +422,7 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
             if (!hasUsableCustomerPhone(phone)) {
                 return `<button type="button" onclick="showNoPhoneNotice()" class="bg-[#FDF0F4] text-[#C2416B] border border-[#F3C6D5] px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0">無電話</button>`;
             }
+            if (isNoCall_(phone)) return `<span class="nocall-chip shrink-0">🔕 勿電</span>`;
             // v1.0.43：電話帶分機(「03-571-2121 #56082」)時，先撥主號碼、停4秒再自動撥分機
             const raw = String(phone); const ei = raw.search(/#|＃|分機|ext|轉/i);
             const mainRaw = (ei >= 0 ? raw.slice(0, ei) : raw); const mainDigits = (mainRaw.trim().charAt(0) === "+" ? "+" : "") + mainRaw.replace(/\D/g, ""); /* v1.0.68：國外電話保留+國碼 */ const extDigits = ei >= 0 ? raw.slice(ei).replace(/\D/g, "") : "";
@@ -463,10 +481,21 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
             const ext = i >= 0 ? s.slice(i).replace(/\D/g, '') : '';
             return ext ? main + ',,' + ext : main;
         }
+        // v1.0.71 抵達不要打電話：客服在後台勾的電話，不給撥打按鈕
+        let NOCALL_ = new Map();
+        function noCallDigits_(v) { const d = String(v == null ? "" : v).split(/#|＃|分機|ext|轉/i)[0].replace(/\D/g, ""); const m = d.match(/^886(?:0)?(9\d{8})$/); return m ? "0" + m[1] : d; }
+        function isNoCall_(raw) { return NOCALL_.size > 0 && NOCALL_.has(noCallDigits_(raw)); }
+        function noCallBannerHtml_() {
+            if (!NOCALL_.size) return "";
+            const names = [...NOCALL_.values()].map(x => esc(x.name || "這位聯絡人")).join("、");
+            const notes = [...new Set([...NOCALL_.values()].map(x => String(x.note || "").trim()).filter(Boolean))];
+            return '<div class="nocall-banner"><div class="nocall-t">🔕 客人要求：抵達不要打電話給' + names + '</div>' + (notes.length ? '<div class="nocall-n">' + notes.map(esc).join("<br>") + '</div>' : "") + '</div>';
+        }
         function telLinkHtml_(raw) {
             const dial = telDial_(raw);
             if (!dial) return '';
             if (dial.replace(/\D/g, '') === '0900000000') return '<span class="tel-none">無電話</span>';
+            if (isNoCall_(raw)) return '<span class="nocall-chip">🔕 勿電</span>';
             // v1.17.0：不顯示號碼，只留電話圖示，點了直接撥號
             return '<a href="tel:' + dial + '" class="tel-link" aria-label="撥打電話" onclick="event.stopPropagation()"><span class="tel-chip" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="display:block"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></span></a>';
         }
@@ -512,7 +541,7 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
         }
         function stopContactsHtml_(contacts) {
             if (!contacts || !contacts.length) return '';
-            return '<div class="stop-contacts">' + contacts.map(c => '<div class="stop-contact"><span class="stop-contact-label">聯絡</span>' + linkifyPhonesHtml(c) + '</div>').join('') + '</div>';
+            return '<div class="stop-contacts">' + contacts.map(c => '<div class="stop-contact">' + linkifyPhonesHtml(c) + '</div>').join('') + '</div>';
         }
 
         function stopHtml(value) {
