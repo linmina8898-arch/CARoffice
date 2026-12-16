@@ -290,32 +290,30 @@
       color: var(--ink);
     }
     /* 重要行程 (桃紅色) */
+    /* v1.3.3：跟中控台行事曆圖片同一套顏色：重要[!]＝莓果、已完成[C]＝灰、取消＝灰＋刪除線 */
     .ev-important {
-      background: #fce7f3;
-      border-left-color: #db2777;
-      color: #9d174d;
+      background: #FDF0F4;
+      border-left-color: #C2416B;
+      color: #A8345A;
       font-weight: 700;
     }
-    /* 已完成行程 (藍色) */
     .ev-completed {
-      background: #dbeafe;
-      border-left-color: #2563eb;
-      color: #1e3a8a;
+      background: transparent;
+      border-left-color: #C7C7CC;
+      color: #8E8E93;
     }
-    /* 已取消行程 */
     .ev-cancelled {
-      background: #f3f4f6;
-      border-left-color: #9ca3af;
-      color: #6b7280;
+      background: transparent;
+      border-left-color: #C7C7CC;
+      color: #8E8E93;
       text-decoration: line-through;
-      opacity: 0.8;
     }
 
     /* 針對滑鼠懸停效果加深 */
     .day.interactive:hover .ev-default { background: rgba(87, 66, 102, 0.12); }
-    .day.interactive:hover .ev-important { background: #fbcfe8; }
-    .day.interactive:hover .ev-completed { background: #bfdbfe; }
-    .day.interactive:hover .ev-cancelled { background: #e5e7eb; }
+    .day.interactive:hover .ev-important { background: #F3C6D5; }
+    .day.interactive:hover .ev-completed { background: #F0EDF2; }
+    .day.interactive:hover .ev-cancelled { background: #F0EDF2; }
 
     .more {
       margin-top: auto;
@@ -541,7 +539,7 @@
     <div class="wrap">
       <div class="topbar">
         <h1>CAR 行事曆月檢視</h1>
-        <div class="version" id="versionText">calendar-month-v1.3.2</div>
+        <div class="version" id="versionText">calendar-month-v1.3.3</div>
       </div>
       <div class="controls">
         <button type="button" class="icon-btn" onclick="goToToday()" title="回到今天">
@@ -582,7 +580,7 @@
       <div id="calendar" class="calendar" style="display: none;"></div>
     </div>
     </section>
-    <div class="foot-ver">calendar-month-v1.3.2</div>
+    <div class="foot-ver">calendar-month-v1.3.3</div>
   </main>
 
   <!-- 行程詳細 Dialog -->
@@ -694,25 +692,17 @@
     }
 
     // === 智慧判斷行程狀態顏色的邏輯 ===
+    // v1.3.3：外部行事曆App(Jorte)的記號：標題後面「[!]」＝重要、「[C]」＝已完成；系統取消的標題開頭是「x取消x」
+    const MARK_IMP_ = /\s*[\[［]\s*[!！]\s*[\]］]/g, MARK_DONE_ = /\s*[\[［]\s*[CcＣｃ]\s*[\]］]/g;
     function getEventStatusClass(title) {
-      if (!title) return 'ev-default';
-      const t = title.toLowerCase();
-      
-      // 取消狀態 (灰色、刪除線)
-      if (t.includes('取消') || t.includes('x取消') || t.includes('❌')) {
-        return 'ev-cancelled';
-      }
-      // 完成狀態 (藍色)
-      if (t.includes('完成') || t.includes('✅') || t.includes('done')) {
-        return 'ev-completed';
-      }
-      // 重要狀態 (桃紅色)
-      if (t.includes('重要') || t.includes('🔴') || t.includes('⚠️') || t.includes('!')) {
-        return 'ev-important';
-      }
-      // 預設狀態
+      const t = String(title || '');
+      if (!t) return 'ev-default';
+      if (/x取消x|❌/.test(t)) return 'ev-cancelled';
+      if (t.search(MARK_DONE_) !== -1) return 'ev-completed';
+      if (t.search(MARK_IMP_) !== -1) return 'ev-important';
       return 'ev-default';
     }
+    function cleanEventTitle_(title) { return String(title || '').replace(MARK_IMP_, '').replace(MARK_DONE_, '').trim(); }
 
     // 顯示骨架屏
     function showSkeletons() {
@@ -815,8 +805,8 @@
                 // 根據標題動態取得樣式 Class
                 const statusClass = getEventStatusClass(ev.title);
                 return `
-                  <div class="event ${statusClass}" title="${escapeHtml(ev.title)}">
-                    ${escapeHtml(ev.title)}
+                  <div class="event ${statusClass}" title="${escapeHtml(cleanEventTitle_(ev.title))}">
+                    ${escapeHtml(cleanEventTitle_(ev.title))}
                   </div>
                 `;
               }).join("")}
@@ -862,7 +852,7 @@
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline; vertical-align:middle;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
               <span>${escapeHtml(timeDisplay)}</span>
             </div>
-            <div class="modal-event-title ${statusClass}">${escapeHtml(ev.title || "無標題")}</div>
+            <div class="modal-event-title ${statusClass}">${escapeHtml(cleanEventTitle_(ev.title) || "無標題")}</div>
           </div>
         `;
       }).join("");
