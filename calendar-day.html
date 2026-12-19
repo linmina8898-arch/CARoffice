@@ -24,6 +24,9 @@
     .row i { width:5px; border-radius:3px; flex:none; }
     .row span { font-size:15px; line-height:22px; }
     .row small { color:var(--g); font-size:13px; line-height:22px; }
+    /* v1.2.0：跟月檢視同一套顏色：重要[!]＝莓果、已完成[C]＝灰、取消＝灰＋刪除線 */
+    .row.imp { background:#FDF0F4; } .row.imp i { background:#C2416B !important; } .row.imp span { color:#A8345A; font-weight:700; }
+    .row.done i, .row.cx i { background:#C7C7CC !important; } .row.done span, .row.cx span { color:#8E8E93; } .row.cx span { text-decoration:line-through; }
     .empty { padding:16px; color:var(--g); }
     .msg { color:var(--g); font-size:12.5px; margin-top:6px; }
     .mask { display:flex; align-items:center; gap:8px; background:#FDF0F4; border:1.5px solid var(--b); border-radius:10px; padding:8px 12px; margin:0 0 10px; font-weight:800; color:var(--bd); white-space:nowrap; cursor:pointer; user-select:none; }
@@ -51,7 +54,7 @@
 </div>
 <script>
   // v1.0.0：某一天行事曆的標題(跟行事曆一模一樣、一行一筆、不斷行)，可以存成圖片或用手機分享到 LINE。需 gas v2.2.530。
-  const APP_VERSION = "calendar-day-v1.1.0"; // v1.1.0：要先登入(跟中控台同一組帳號)；預設遮客人姓名(李詩婷→李O婷)，需 gas v2.2.531
+  const APP_VERSION = "calendar-day-v1.2.0"; // v1.2.0：跟月檢視同一套顏色與排序(取消在最上面、重要[!]莓果、已完成[C]灰、記號不顯示)。舊 v1.1.0： v1.1.0：要先登入(跟中控台同一組帳號)；預設遮客人姓名(李詩婷→李O婷)，需 gas v2.2.531
   const GAS_URL = "https://script.google.com/macros/s/AKfycbz6wgk6T8ypEI1pW5ih7M3Bom54Tu7unv-sc_ldFtPSBWw4yAbahs70GErKGpsRqcG3/exec";
   // ===== 內部頁面登入(帳號密碼跟中控台同一組，12 小時免再登入)。需 gas v2.2.531 =====
   const AS_AUTH = (function (GAS, NEED, NEED_LABEL) {
@@ -128,6 +131,8 @@
   const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const addDays = (s, n) => { const p = s.split("-").map(Number); return ymd(new Date(p[0], p[1] - 1, p[2] + n)); };
   let current = "", items = [];
+  const MARK_IMP_ = /[\[［]\s*[!！]\s*[\]］]/, MARK_DONE_ = /[\[［]\s*[CcＣｃ]\s*[\]］]/; // Jorte 記號：[!]＝重要、[C]＝已完成
+  const MARK_IMP_G_ = /\s*[\[［]\s*[!！]\s*[\]］]/g, MARK_DONE_G_ = /\s*[\[［]\s*[CcＣｃ]\s*[\]］]/g;
 
   function initialDate() {
     const q = new URLSearchParams(location.search);
@@ -143,7 +148,10 @@
   function render() {
     const p = current.split("-").map(Number);
     const w = "日一二三四五六"[new Date(p[0], p[1] - 1, p[2]).getDay()];
-    const rows = items.map(it => `<div class="row"><i style="background:${it.color || "#553F62"}"></i>${it.allDay ? "<small>整天</small>" : ""}<span>${esc(it.title)}</span></div>`).join("");
+    // v1.2.0：排序跟月檢視一樣：取消 → 整天 → 照時間；[!]、[C] 記號不顯示
+    const st = it => { const t = String(it.title || ""); return /x取消x|❌/.test(t) ? "cx" : (MARK_DONE_.test(t) ? "done" : (MARK_IMP_.test(t) ? "imp" : "")); };
+    const list = items.map((it, k) => ({ it, k, s: st(it) })).sort((a, b) => ((a.s === "cx" ? 0 : (a.it.allDay ? 1 : 2)) - (b.s === "cx" ? 0 : (b.it.allDay ? 1 : 2))) || (a.k - b.k));
+    const rows = list.map(({ it, s }) => `<div class="row${s ? " " + s : ""}"><i style="background:${it.color || "#553F62"}"></i>${it.allDay ? "<small>整天</small>" : ""}<span>${esc(String(it.title || "").replace(MARK_IMP_G_, "").replace(MARK_DONE_G_, "").trim())}</span></div>`).join("");
     $("card").innerHTML = `<div class="hd"><b>${p[1]}/${p[2]}(${w})</b><span>共 ${items.length} 筆</span></div>${rows || '<div class="empty">這天行事曆沒有行程</div>'}`;
   }
   async function load(date) {
