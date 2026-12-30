@@ -514,12 +514,12 @@
       .event {
         /* 2. 終極 CSS 縮放黑科技：進一步極限壓縮 (增加 2~3 個字元) */
         font-size: 10px; /* 給予標準排版大小，避免瀏覽器誤判 */
-        width: 153.8%; /* 撐大 53.8% 的寬度來容納更多字 (100% / 0.65) */
-        transform: scale(0.65); /* 再將整個色塊視覺縮小到 65% 放回格子內 */
+        width: 178.6%; /* v1.3.4：再縮小(100% / 0.56)，每行多看到 2～3 個字 */
+        transform: scale(0.56);
         transform-origin: top left; /* 對齊左上角 */
-        margin-bottom: -3px; /* 扣除縮小後多出來的排版高度空隙 */
+        margin-bottom: -4px; /* 扣除縮小後多出來的排版高度空隙 */
         
-        letter-spacing: -0.3px; /* 進一步縮減字元間距 */
+        letter-spacing: -0.4px; /* 進一步縮減字元間距 */
         line-height: 1.15;
         padding: 1px 2px 1px 2px;
         border-left-width: 3px; /* 縮小後視覺約 1.95px */
@@ -539,7 +539,7 @@
     <div class="wrap">
       <div class="topbar">
         <h1>CAR 行事曆月檢視</h1>
-        <div class="version" id="versionText">calendar-month-v1.3.3</div>
+        <div class="version" id="versionText">calendar-month-v1.3.4</div>
       </div>
       <div class="controls">
         <button type="button" class="icon-btn" onclick="goToToday()" title="回到今天">
@@ -553,7 +553,8 @@
           <div class="month-title" id="monthTitle">--</div>
           <button type="button" onclick="moveMonth(1)">›</button>
         </div>
-        <label class="nm-toggle"><input type="checkbox" id="showNext" onchange="toggleNext()"> 下個月</label>
+        <label class="nm-toggle"><input type="checkbox" id="showPrev" onchange="togglePrev()"> 上月</label>
+        <label class="nm-toggle"><input type="checkbox" id="showNext" onchange="toggleNext()"> 下月</label>
       </div>
       <div class="hint"><span class="hint-txt">點有行程的日期可放大看詳情</span></div>
     </div>
@@ -580,7 +581,7 @@
       <div id="calendar" class="calendar" style="display: none;"></div>
     </div>
     </section>
-    <div class="foot-ver">calendar-month-v1.3.3</div>
+    <div class="foot-ver">calendar-month-v1.3.4</div>
   </main>
 
   <!-- 行程詳細 Dialog -->
@@ -741,9 +742,14 @@
         const showNext = nextOn_();
         const nx = new Date(year, month, 1); // month 是 1~12，所以這就是下個月 1 號
         const nextUrl = `${GAS_URL}?action=getCalendarMonthEvents&year=${nx.getFullYear()}&month=${nx.getMonth() + 1}&t=${Date.now()}`;
-        const [res, res2] = await Promise.all([fetch(url).then(r => safeJsonParse(r)), showNext ? fetch(nextUrl).then(r => safeJsonParse(r)).catch(e => ({ success: false, error: e.message })) : Promise.resolve(null)]);
+        const showPrev = prevOn_(); // v1.3.4：勾「上月」→ 月初前面灰色的那幾天也列行程
+        const pv = new Date(year, month - 2, 1);
+        const prevUrl = `${GAS_URL}?action=getCalendarMonthEvents&year=${pv.getFullYear()}&month=${pv.getMonth() + 1}&t=${Date.now()}`;
+        const [res, res2, res0] = await Promise.all([fetch(url).then(r => safeJsonParse(r)), showNext ? fetch(nextUrl).then(r => safeJsonParse(r)).catch(e => ({ success: false, error: e.message })) : Promise.resolve(null),
+          showPrev ? fetch(prevUrl).then(r => safeJsonParse(r)).catch(e => ({ success: false, error: e.message })) : Promise.resolve(null)]);
         if (!res.success) throw new Error(res.error || "讀取失敗");
-        const nextEvents = res2 && res2.success ? (res2.events || []) : [];
+        const nextEvents = (res2 && res2.success ? (res2.events || []) : []).concat(res0 && res0.success ? (res0.events || []) : []);
+        if (res0 && !res0.success) console.warn("上個月讀取失敗", res0.error);
         if (res2 && !res2.success) console.warn("下個月讀取失敗", res2.error);
         
         state.eventsByDate = (res.events || []).concat(nextEvents.filter(e => !(res.events || []).some(o => o.date === e.date))).reduce((acc, item) => {
@@ -785,7 +791,8 @@
         const inMonth = d.getMonth() === month;
         const isNextMonth = d > new Date(year, month + 1, 0);
         // v1.3.2：月底後面灰色的下個月日期，勾「顯示下個月」就直接列出那天的行程
-        const events = (isNextMonth && !nextOn_()) ? [] : (state.eventsByDate[key] || []);
+        const isPrevMonth = d < new Date(year, month, 1);
+        const events = ((isNextMonth && !nextOn_()) || (isPrevMonth && !prevOn_())) ? [] : (state.eventsByDate[key] || []);
         const hasEvents = events.length > 0;
         
         // v1.3.1：當天行程全部列出來，格子自動拉高(原本最多 10 筆，多的變成「+N 筆」看不到)
@@ -819,6 +826,11 @@
     }
 
     function nextOn_() { const c = document.getElementById("showNext"); return !!(c && c.checked); }
+    function prevOn_() { const c = document.getElementById("showPrev"); return !!(c && c.checked); }
+    function togglePrev() {
+      try { localStorage.setItem("cmShowPrev", prevOn_() ? "1" : "0"); } catch (e) {}
+      loadMonth();
+    }
     function toggleNext() {
       try { localStorage.setItem("cmShowNext", nextOn_() ? "1" : "0"); } catch (e) {}
       loadMonth();
@@ -831,6 +843,7 @@
       if (window.ResizeObserver) new ResizeObserver(setH).observe(hdr);
     })();
     try { if (localStorage.getItem("cmShowNext") === "1") document.getElementById("showNext").checked = true; } catch (e) {}
+    try { if (localStorage.getItem("cmShowPrev") === "1") document.getElementById("showPrev").checked = true; } catch (e) {}
 
     function openDay(key) {
       const events = state.eventsByDate[key] || [];
