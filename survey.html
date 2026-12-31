@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- survey.html v2.5 (2026-12-31)：細項評分右邊「非常滿意」不斷行(兩邊標籤一樣寬)。
+     v2.4：拿掉「自動駕駛使用」那題；留言框範例字加「或是司機疑似開啟自動駕駛…」 -->
 <!-- survey.html v2.3 (2026-11-18)：冷啟動提示＋讀取自動重試 -->
 <!-- survey.html v2.2 (2026-11-10)：有問卷代碼就先顯示題目，不等後端回應(冷啟動時客人不用看轉圈)；後端在背景確認，已填過／過期／連結無效才切換提示畫面 -->
 <!-- survey.html v2.1 (2026-11-10)：送出後標題改「謝謝您！」；折扣碼下方新增選填「您會推薦安興給親友嗎？」(點星星就存，需gas v2.2.481)；升級$100說明與提示字改寫 -->
@@ -225,7 +227,7 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
                     <div class="rounded-xl p-4" style="background:#FDF0F4;border:1px solid #C2416B">
                         <p class="font-bold" style="color:#A8345A">再送 $50！折扣碼升級成 $100</p>
                         <p class="text-sm text-gray-700 mt-1 leading-relaxed">這趟有哪裡讓您印象深刻，或希望我們做得更好的地方嗎？</p><p class="text-xs text-gray-600 mt-1">寫滿 20 個字，這張碼就會自動升級</p>
-                        <textarea id="comments" rows="3" class="w-full border border-gray-300 rounded-lg px-3 py-2 mt-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent" placeholder="例：司機態度親切有禮，非常準時；希望下次能早一點收到司機資訊…"></textarea>
+                        <textarea id="comments" rows="3" class="w-full border border-gray-300 rounded-lg px-3 py-2 mt-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent" placeholder="例：司機態度親切有禮，非常準時；希望下次能早一點收到司機資訊；或是司機疑似開啟自動駕駛…"></textarea>
                         <div id="commentCounter" class="text-xs text-gray-400 text-right mt-1">0 / 20 字</div>
                     </div>
                     <div id="replyAskBox" class="hidden mt-3 rounded-xl p-3" style="background:#FDF0F4;border:1px solid #F3C6D5">
@@ -530,12 +532,12 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
             const box = document.getElementById('ratingBox');
             let html = '';
             RATE_ITEMS.forEach(([key, label]) => {
-                html += `<div><p class="font-bold text-primary mb-1">${label}</p><div class="flex items-center gap-1"><span class="text-xs text-gray-400 w-12 text-right pr-1">不滿意</span>`;
+                html += `<div><p class="font-bold text-primary mb-1">${label}</p><div class="flex items-center gap-1"><span class="text-xs text-gray-400 w-14 shrink-0 text-right pr-1 whitespace-nowrap">不滿意</span>`;
                 for (let i = 1; i <= 5; i++) html += `<button type="button" class="rate-btn" data-key="${key}" data-v="${i}">${i}</button>`;
-                html += `<span class="text-xs text-gray-400 w-12 pl-1">非常滿意</span></div></div>`;
+                html += `<span class="text-xs text-gray-400 w-14 shrink-0 pl-1 whitespace-nowrap">非常滿意</span></div></div>`;
             });
             html += `<div><p class="font-bold text-primary mb-1">車內有沒有異味？</p><div class="grid grid-cols-2 gap-2"><button type="button" class="rate-btn" data-key="smell" data-v="無異味">無異味</button><button type="button" class="rate-btn" data-key="smell" data-v="有異味">有異味</button></div></div>`;
-            html += `<div><p class="font-bold text-primary mb-1">自動駕駛使用</p><div class="grid grid-cols-2 gap-2"><button type="button" class="rate-btn" data-key="autopilot" data-v="無開啟">無開啟</button><button type="button" class="rate-btn" data-key="autopilot" data-v="有開啟自動駕駛">有開啟自動駕駛</button></div></div>`;
+            // 2026-12-31：拿掉「自動駕駛使用」這題(客人不知道實際有沒有開)，改寫在留言框的範例字
             box.innerHTML = html;
             box.querySelectorAll('.rate-btn').forEach(btn => btn.addEventListener('click', () => {
                 const key = btn.dataset.key;
