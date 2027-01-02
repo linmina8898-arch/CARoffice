@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- survey.html v2.5 (2026-12-31)：細項評分右邊「非常滿意」不斷行(兩邊標籤一樣寬)。
+<!-- survey.html v2.6 (2027-01-01)：「您會推薦安興給親友嗎？」改必填，搬到整體滿意度下面，沒選不能送出(需gas v2.2.654)；謝謝頁的選填推薦拿掉。
+     v2.5 (2026-12-31)：細項評分右邊「非常滿意」不斷行(兩邊標籤一樣寬)。
      v2.4：拿掉「自動駕駛使用」那題；留言框範例字加「或是司機疑似開啟自動駕駛…」 -->
 <!-- survey.html v2.3 (2026-11-18)：冷啟動提示＋讀取自動重試 -->
 <!-- survey.html v2.2 (2026-11-10)：有問卷代碼就先顯示題目，不等後端回應(冷啟動時客人不用看轉圈)；後端在背景確認，已填過／過期／連結無效才切換提示畫面 -->
@@ -172,6 +173,19 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
                     </div>
                 </div>
 
+                <!-- v2.6：推薦意願改必填，放在整體滿意度下面 -->
+                <div id="recommendBox" class="space-y-3">
+                    <label class="block text-base font-bold text-primary">您會推薦安興給親友嗎？</label>
+                    <div id="recStarRow" class="flex justify-center gap-1 py-1">
+                        <button type="button" class="star-btn" data-v="1" aria-label="1 星">☆</button>
+                        <button type="button" class="star-btn" data-v="2" aria-label="2 星">☆</button>
+                        <button type="button" class="star-btn" data-v="3" aria-label="3 星">☆</button>
+                        <button type="button" class="star-btn" data-v="4" aria-label="4 星">☆</button>
+                        <button type="button" class="star-btn" data-v="5" aria-label="5 星">☆</button>
+                    </div>
+                    <div class="flex justify-between text-xs text-gray-400"><span class="whitespace-nowrap">不會推薦</span><span id="recHint" class="whitespace-nowrap"></span><span class="whitespace-nowrap">一定推薦</span></div>
+                </div>
+
                 <div class="space-y-3">
                     <label class="block text-base font-bold text-primary">司機是否有提供名片，或告知可以直接跟他預約諮詢？</label>
                     <div class="grid grid-cols-2 gap-3">
@@ -191,7 +205,7 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
                     <button type="submit" id="submitBtn" disabled class="w-full text-white font-bold py-3 px-4 rounded-lg transition flex justify-center items-center gap-2 text-lg shadow-md" style="background:#D3D3D5">
                         <span>送出，領乘車折扣碼 $50</span>
                     </button>
-                    <p id="submitHint" class="text-center text-xs text-gray-400 mt-2">請先點選上面兩題</p>
+                    <p id="submitHint" class="text-center text-xs text-gray-400 mt-2">請先點選上面三題</p>
                 </div>
             </form>
 
@@ -210,18 +224,6 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
                     <div class="text-sm mt-1">已自動存入您的會員（預約手機門號）</div>
                     <div class="text-xs mt-1" style="color:#E9DDF0">有效期限：<span id="expiryDate"></span>｜下次預約時自動帶入，每次限用一張</div>
                     <span id="rewardBadge" class="hidden"></span><span id="discountCodeText" class="hidden"></span><button id="copyBtn" class="hidden" type="button"></button>
-                </div>
-                <!-- 2026-11-10：推薦意願(選填，點星星就存) -->
-                <div id="recommendBox" class="w-full max-w-sm mt-4 text-left">
-                    <p class="font-bold text-primary">您會推薦安興給親友嗎？<span class="text-xs text-gray-500 font-normal">（選填）</span></p>
-                    <div id="recStarRow" class="flex justify-center gap-1 py-1">
-                        <button type="button" class="star-btn" data-v="1" aria-label="1 星">☆</button>
-                        <button type="button" class="star-btn" data-v="2" aria-label="2 星">☆</button>
-                        <button type="button" class="star-btn" data-v="3" aria-label="3 星">☆</button>
-                        <button type="button" class="star-btn" data-v="4" aria-label="4 星">☆</button>
-                        <button type="button" class="star-btn" data-v="5" aria-label="5 星">☆</button>
-                    </div>
-                    <div class="flex justify-between text-xs text-gray-400"><span>不會推薦</span><span id="recHint"></span><span>一定推薦</span></div>
                 </div>
                 <div id="upgradeBox" class="w-full max-w-sm mt-4 text-left">
                     <div class="rounded-xl p-4" style="background:#FDF0F4;border:1px solid #C2416B">
@@ -433,13 +435,14 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
         buildChips('lowChips', LOW_REASONS, 'low');
         buildChips('solicitChips', SOLICIT_DETAILS, 'detail');
 
+        let recommendValue = 0; // v2.6：推薦意願(必填)
         function updateSubmitState() {
-            const ok = surveyState.nps >= 1 && !!surveyState.solicit;
+            const ok = surveyState.nps >= 1 && recommendValue >= 1 && !!surveyState.solicit;
             const btn = document.getElementById('submitBtn');
             btn.disabled = !ok;
             btn.style.background = ok ? '#553f62' : '#D3D3D5';
             btn.style.cursor = ok ? 'pointer' : 'not-allowed';
-            document.getElementById('submitHint').textContent = ok ? '' : (surveyState.nps ? '請再點選「司機是否有提供名片」這題' : (surveyState.solicit ? '請點選上面的星星' : '請先點選上面兩題'));
+            document.getElementById('submitHint').textContent = ok ? '' : (!surveyState.nps ? '請點選「整體滿意嗎」的星星' : (!recommendValue ? '請點選「會推薦安興給親友嗎」的星星' : '請再點選「司機是否有提供名片」這題'));
         }
 
         document.querySelectorAll('#starRow .star-btn').forEach(btn => {
@@ -472,7 +475,7 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
         if (surveyForm) {
             surveyForm.addEventListener('submit', async function(e) {
                 e.preventDefault();
-                if (!(surveyState.nps >= 1 && surveyState.solicit)) return;
+                if (!(surveyState.nps >= 1 && recommendValue >= 1 && surveyState.solicit)) return;
                 surveyBusy = true;
                 const submitBtn = document.getElementById('submitBtn');
                 submitBtn.disabled = true;
@@ -487,6 +490,7 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
                     lineDisplayName: currentLineDisplayName,
                     bookingId: document.getElementById('bookingId').value,
                     nps: String(surveyState.nps),
+                    recommend: String(recommendValue),
                     solicit: surveyState.solicit,
                     solicitDetail: surveyState.solicit === '有此行為' ? surveyState.detail : [],
                     dissatisfied: surveyState.nps <= 3 ? surveyState.low : []
@@ -608,8 +612,7 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
                 extraSending = false; btn.disabled = false; updateExtraBtn();
             }
         });
-        // 2026-11-10：推薦意願(選填)：點星星就存到後端(stage=recommend)，不用另外按送出；補充送出時也一併帶上
-        let recommendValue = 0;
+        // v2.6：推薦意願改必填，跟第一頁一起送出(recommendValue 宣告移到最上面)
         function saveRecommend_(v, tryNo) {
             const hint = document.getElementById('recHint');
             fetch(GOOGLE_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'submitSurvey', data: { stage: 'recommend', token: tokenParam, recommend: String(v) } }) })
@@ -620,8 +623,8 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
         document.querySelectorAll('#recStarRow .star-btn').forEach(btn => btn.addEventListener('click', () => {
             recommendValue = Number(btn.dataset.v);
             document.querySelectorAll('#recStarRow .star-btn').forEach(x => { const on = Number(x.dataset.v) <= recommendValue; x.classList.toggle('on', on); x.textContent = on ? '★' : '☆'; });
-            const hint = document.getElementById('recHint'); if (hint) hint.textContent = '';
-            saveRecommend_(recommendValue, 0);
+            const hint = document.getElementById('recHint'); if (hint) hint.textContent = recommendValue + ' 分';
+            updateSubmitState();
         }));
         document.getElementById('comments')?.addEventListener('input', countCommentChars);
         countCommentChars();
